@@ -1,0 +1,4 @@
+# Always LF: the files are used inside Linux containers (Dockerfile, Caddyfile, shell lines).
+* text=auto eol=lf
+*.gz binary
+*.png binary
