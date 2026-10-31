@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.vs/
+.vscode/
+tests/
+src/Eingeraucht.Api/wwwroot/
+data/*.db
+data/*.db-*
+data/keys/

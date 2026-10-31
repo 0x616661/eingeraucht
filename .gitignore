@@ -1,0 +1,10 @@
+bin/
+obj/
+node_modules/
+.vs/
+*.user
+src/Eingeraucht.Api/wwwroot/
+data/*
+!data/.gitkeep
+!data/*.seed.json.gz
+*.tsbuildinfo
