@@ -6,6 +6,7 @@ using Eingeraucht.Core.Locations;
 using Eingeraucht.Core.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,8 +77,19 @@ using (var scope = app.Services.CreateScope())
     app.Logger.LogInformation("{Count} locations loaded ({Cities} German cities)", locator.Count, locator.CityCount);
 }
 
+// Vite puts content-hashed files into /assets, which can be cached forever. Everything else
+// (index.html, manifest, icons) is revalidated so an app installed on the home screen picks up updates.
+var contentTypes = new FileExtensionContentTypeProvider();
+contentTypes.Mappings[".webmanifest"] = "application/manifest+json";
+var staticFiles = new StaticFileOptions
+{
+    ContentTypeProvider = contentTypes,
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl =
+        ctx.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache",
+};
+
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(staticFiles);
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -90,7 +102,7 @@ api.MapSmokedEndpoints();
 api.MapZoneEndpoints();
 api.MapFallback(() => Results.NotFound());
 
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticFiles);
 
 app.Run();
 

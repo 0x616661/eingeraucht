@@ -65,6 +65,18 @@ Rootless Podman darf standardmäßig keine Ports unter 1024 öffnen. Entweder an
 Hinter dem Proxy sollte Port 8080 nicht öffentlich erreichbar sein (`HTTP_PORT=127.0.0.1:8080`), da die App
 `X-Forwarded-*`-Header vertraut.
 
+### Als App aufs Handy
+
+Eingeraucht ist eine installierbare Web-App mit Manifest, Icons und Vollbildmodus. Voraussetzung ist HTTPS.
+
+- **iPhone:** in **Safari** die Adresse öffnen → Teilen-Symbol → **„Zum Home-Bildschirm“**. Die App startet dann
+  mit eigenem Icon im Vollbild. Anmelden muss man sich darin einmal separat, weil iOS Home-Bildschirm-Apps
+  getrennt von Safari speichert.
+- **Android:** in Chrome Menü → **„App installieren“** bzw. „Zum Startbildschirm hinzufügen“.
+
+Updates kommen automatisch: `index.html` und das Manifest werden bei jedem Start neu geprüft, die übrigen
+Dateien haben versionierte Namen.
+
 ### Daten & Backup
 
 Alles Persistente liegt im Volume `/data`:
