@@ -9,6 +9,7 @@ public class EingerauchtDbContext(DbContextOptions<EingerauchtDbContext> options
     public DbSet<User> Users => Set<User>();
     public DbSet<Location> Locations => Set<Location>();
     public DbSet<SmokedCity> SmokedCities => Set<SmokedCity>();
+    public DbSet<PinParticipant> PinParticipants => Set<PinParticipant>();
     public DbSet<AppMeta> Meta => Set<AppMeta>();
     public DbSet<ZoneTile> ZoneTiles => Set<ZoneTile>();
 
@@ -35,6 +36,13 @@ public class EingerauchtDbContext(DbContextOptions<EingerauchtDbContext> options
             e.HasIndex(s => new { s.UserId, s.LocationId });
             e.HasOne(s => s.User).WithMany(u => u.SmokedCities).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(s => s.Location).WithMany().OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<PinParticipant>(e =>
+        {
+            e.HasKey(p => new { p.SmokedCityId, p.UserId });
+            e.HasOne(p => p.SmokedCity).WithMany(s => s.Participants).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(p => p.User).WithMany().OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<AppMeta>().HasKey(m => m.Key);

@@ -225,6 +225,66 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.DoesNotContain("geheim", json);
     }
 
+    private static async Task<int> UserIdAsync(HttpClient client, string username) =>
+        (await client.GetFromJsonAsync<List<SmokedEndpoints.UserRef>>("/api/users", Json))!.Single(u => u.Username == username).Id;
+
+    [Fact]
+    public async Task Owner_adds_participant_who_sees_the_pin_and_can_leave()
+    {
+        var tim = await LoginAsync("tim");
+        var julian = await LoginAsync("julian");
+        var julianId = await UserIdAsync(tim, "julian");
+
+        var created = await tim.PostAsJsonAsync("/api/smoked", new { lat = Lat, lon = Lon, note = "zu zweit", participantIds = new[] { julianId } });
+        var pin = await created.Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+        Assert.Equal(["julian"], pin!.Participants.Select(p => p.Username));
+        Assert.True(pin.IsOwner);
+
+        // Julian sees it as his pin too (with note), but only as participant; it counts for his locate.
+        var shared = Assert.Single((await julian.GetFromJsonAsync<SmokedEndpoints.SmokedListResponse>("/api/smoked", Json))!.Items);
+        Assert.False(shared.IsOwner);
+        Assert.Equal("tim", shared.Owner.Username);
+        Assert.Equal("zu zweit", shared.Note);
+        var locate = await julian.GetFromJsonAsync<LocationEndpoints.LocateResponse>(FormattableString.Invariant($"/api/locations/locate?lat={Lat}&lon={Lon}"), Json);
+        Assert.Equal(1, locate!.SmokedCount);
+        Assert.DoesNotContain(await julian.GetFromJsonAsync<List<SmokedEndpoints.OtherPin>>("/api/smoked/others", Json) ?? [], p => p.Id == pin.Id);
+
+        // He can neither edit nor delete it ...
+        Assert.Equal(HttpStatusCode.NotFound, (await julian.PutAsJsonAsync($"/api/smoked/{pin.Id}", new { smokedOn = "2026-01-01" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await julian.DeleteAsync($"/api/smoked/{pin.Id}")).StatusCode);
+
+        // ... but he can leave it.
+        Assert.Equal(HttpStatusCode.NoContent, (await julian.DeleteAsync($"/api/smoked/{pin.Id}/participation")).StatusCode);
+        Assert.Empty((await julian.GetFromJsonAsync<SmokedEndpoints.SmokedListResponse>("/api/smoked", Json))!.Items);
+        var timsPin = Assert.Single((await tim.GetFromJsonAsync<SmokedEndpoints.SmokedListResponse>("/api/smoked", Json))!.Items);
+        Assert.Empty(timsPin.Participants);
+        Assert.Equal(HttpStatusCode.NotFound, (await julian.DeleteAsync($"/api/smoked/{pin.Id}/participation")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Owner_manages_participants_via_update()
+    {
+        var owner = await LoginAsync("owner");
+        await LoginAsync("guest1");
+        await LoginAsync("guest2");
+        var (g1, g2) = (await UserIdAsync(owner, "guest1"), await UserIdAsync(owner, "guest2"));
+
+        var pin = await (await owner.PostAsJsonAsync("/api/smoked", new { lat = Lat, lon = Lon, participantIds = new[] { g1 } }))
+            .Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+
+        var swapped = await (await owner.PutAsJsonAsync($"/api/smoked/{pin!.Id}", new { smokedOn = "2026-01-01", participantIds = new[] { g2 } }))
+            .Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+        Assert.Equal(["guest2"], swapped!.Participants.Select(p => p.Username));
+
+        // Omitting participantIds keeps them.
+        var kept = await (await owner.PutAsJsonAsync($"/api/smoked/{pin.Id}", new { smokedOn = "2026-01-02" }))
+            .Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+        Assert.Equal(["guest2"], kept!.Participants.Select(p => p.Username));
+
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await owner.PutAsJsonAsync($"/api/smoked/{pin.Id}", new { smokedOn = "2026-01-01", participantIds = new[] { 999999 } })).StatusCode);
+    }
+
     [Fact]
     public async Task Password_change_invalidates_sessions()
     {

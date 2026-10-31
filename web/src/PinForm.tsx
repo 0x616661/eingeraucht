@@ -1,22 +1,26 @@
 import { type FormEvent, useState } from 'react'
-import { todayIso } from './api'
+import { todayIso, type UserRef } from './api'
 
 const NOTE_MAX = 500
 
 interface Props {
   initialDate?: string
   initialNote?: string
+  /** Users that can be added as participants (everyone except the current user). */
+  users: UserRef[]
+  initialParticipantIds?: number[]
   submitLabel: string
   /** Blocks submitting, e.g. while the position is not valid yet. */
   disabled?: boolean
-  onSubmit: (smokedOn: string, note: string) => Promise<void>
+  onSubmit: (smokedOn: string, note: string, participantIds: number[]) => Promise<void>
   onCancel: () => void
 }
 
-/** Date + note form shared by "einrauchen" and "bearbeiten". */
-export default function PinForm({ initialDate, initialNote, submitLabel, disabled, onSubmit, onCancel }: Props) {
+/** Date, note and participants form shared by "einrauchen" and "bearbeiten". */
+export default function PinForm({ initialDate, initialNote, users, initialParticipantIds, submitLabel, disabled, onSubmit, onCancel }: Props) {
   const [date, setDate] = useState(initialDate ?? todayIso())
   const [note, setNote] = useState(initialNote ?? '')
+  const [participants, setParticipants] = useState<number[]>(initialParticipantIds ?? [])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -25,7 +29,7 @@ export default function PinForm({ initialDate, initialNote, submitLabel, disable
     setBusy(true)
     setError(null)
     try {
-      await onSubmit(date, note)
+      await onSubmit(date, note, participants)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.')
       setBusy(false)
@@ -43,6 +47,28 @@ export default function PinForm({ initialDate, initialNote, submitLabel, disable
         <textarea value={note} maxLength={NOTE_MAX} rows={3} onChange={e => setNote(e.target.value)} placeholder="Wo, mit wem, wie war's?" />
         <span className="counter">{note.length}/{NOTE_MAX}</span>
       </label>
+      {users.length > 0 && (
+        <fieldset className="participants">
+          <legend>Mitraucher <span className="muted">(optional)</span></legend>
+          <div className="state-chips">
+            {users.map(u => {
+              const on = participants.includes(u.id)
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  className={on ? 'chip active' : 'chip'}
+                  aria-pressed={on}
+                  onClick={() => setParticipants(p => (on ? p.filter(id => id !== u.id) : [...p, u.id]))}
+                >
+                  {on ? '✓ ' : '+ '}
+                  {u.username}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
       {error && <p className="error">{error}</p>}
       <div className="actions">
         <button type="button" onClick={onCancel}>Abbrechen</button>

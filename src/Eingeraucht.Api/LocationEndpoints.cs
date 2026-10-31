@@ -21,7 +21,7 @@ public static class LocationEndpoints
             if (location is not null)
             {
                 var userId = user.UserId();
-                count = await db.SmokedCities.CountAsync(s => s.UserId == userId && s.LocationId == location.Id);
+                count = await db.SmokedCities.Where(SmokedEndpoints.VisibleTo(userId)).CountAsync(s => s.LocationId == location.Id);
             }
             return Results.Ok(new LocateResponse(location, count));
         }).RequireAuthorization();

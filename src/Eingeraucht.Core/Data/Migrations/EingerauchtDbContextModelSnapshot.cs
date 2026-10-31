@@ -87,6 +87,24 @@ namespace Eingeraucht.Core.Data.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("Eingeraucht.Core.Data.PinParticipant", b =>
+                {
+                    b.Property<int>("SmokedCityId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SmokedCityId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PinParticipants");
+                });
+
             modelBuilder.Entity("Eingeraucht.Core.Data.SmokedCity", b =>
                 {
                     b.Property<int>("Id")
@@ -183,6 +201,25 @@ namespace Eingeraucht.Core.Data.Migrations
                     b.ToTable("ZoneTiles");
                 });
 
+            modelBuilder.Entity("Eingeraucht.Core.Data.PinParticipant", b =>
+                {
+                    b.HasOne("Eingeraucht.Core.Data.SmokedCity", "SmokedCity")
+                        .WithMany("Participants")
+                        .HasForeignKey("SmokedCityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eingeraucht.Core.Data.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SmokedCity");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Eingeraucht.Core.Data.SmokedCity", b =>
                 {
                     b.HasOne("Eingeraucht.Core.Data.Location", "Location")
@@ -200,6 +237,11 @@ namespace Eingeraucht.Core.Data.Migrations
                     b.Navigation("Location");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eingeraucht.Core.Data.SmokedCity", b =>
+                {
+                    b.Navigation("Participants");
                 });
 
             modelBuilder.Entity("Eingeraucht.Core.Data.User", b =>

@@ -1,12 +1,13 @@
 import type L from 'leaflet'
 import { useCallback, useEffect, useState } from 'react'
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
-import { api, formatDate, kindLabel, type OtherPin, regionLabel, type SmokedItem, type SmokedList } from './api'
+import { api, formatDate, kindLabel, type OtherPin, regionLabel, type SmokedItem, type SmokedList, type UserRef, withLabel } from './api'
 import { formatCoords } from './coords'
 import ListView from './ListView'
 import ManualDialog from './ManualDialog'
 import Modal from './Modal'
 import PinForm from './PinForm'
+import { PinActions, PinPeople } from './PinParts'
 import { otherPinIcon, pinIcon, positionIcon } from './pinIcon'
 import SmokeDialog from './SmokeDialog'
 import ZonesLayer, { ZONES_MIN_ZOOM, type ZonesStatus } from './ZonesLayer'
@@ -51,11 +52,13 @@ export default function MapPage({ username, onLogout }: Props) {
   const [smoking, setSmoking] = useState(false)
   const [manual, setManual] = useState(false)
   const [editing, setEditing] = useState<SmokedItem | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
   const [position, setPosition] = useState<[number, number] | null>(null)
+
+  const [users, setUsers] = useState<UserRef[]>([])
 
   useEffect(() => {
     api.listSmoked().then(setList).catch(err => setLoadError(err.message))
+    api.users().then(setUsers).catch(() => setUsers([]))
   }, [])
 
   const [pinMode, setPinMode] = useState<PinMode>(() => (readSetting(PIN_MODE_KEY) === 'all' ? 'all' : 'mine'))
@@ -108,11 +111,19 @@ export default function MapPage({ username, onLogout }: Props) {
     setEditing(null)
   }
 
+  function dropItem(id: number) {
+    setList(l => l && { ...l, items: l.items.filter(i => i.id !== id) })
+    map?.closePopup()
+  }
+
   async function remove(id: number) {
     await api.deleteSmoked(id)
-    setList(l => l && { ...l, items: l.items.filter(i => i.id !== id) })
-    setConfirmDelete(null)
-    map?.closePopup()
+    dropItem(id)
+  }
+
+  async function leave(id: number) {
+    await api.leaveSmoked(id)
+    dropItem(id)
   }
 
   function showOnMap(item: SmokedItem) {
@@ -163,34 +174,25 @@ export default function MapPage({ username, onLogout }: Props) {
                   <p>
                     eingeraucht von <strong>{pin.username}</strong> am {formatDate(pin.smokedOn)}
                   </p>
+                  {pin.participants.length > 0 && <p className="people">👥 {withLabel(pin.participants)}</p>}
                 </div>
               </Popup>
             </Marker>
           ))}
           {list?.items.map(item => (
             <Marker key={item.id} position={[item.lat, item.lon]} icon={pinIcon}>
-              <Popup eventHandlers={{ remove: () => setConfirmDelete(null) }}>
+              <Popup>
                 <div className="popup">
                   <h3>
                     {item.name} <span className={`badge kind-${item.kind.toLowerCase()}`}>{kindLabel(item)}</span>
                   </h3>
                   <p className="muted">{regionLabel(item)} · eingeraucht am {formatDate(item.smokedOn)}</p>
+                  <PinPeople item={item} me={username} />
                   {item.note && <p className="note">{item.note}</p>}
                   <p className="coords">
                     {item.source === 'Manual' ? '✍️' : '📍'} {formatCoords(item.lat, item.lon)}
                   </p>
-                  {confirmDelete === item.id ? (
-                    <div className="actions">
-                      <span>Wirklich löschen?</span>
-                      <button onClick={() => setConfirmDelete(null)}>Nein</button>
-                      <button className="danger" onClick={() => remove(item.id)}>Löschen</button>
-                    </div>
-                  ) : (
-                    <div className="actions">
-                      <button onClick={() => setEditing(item)}>Bearbeiten</button>
-                      <button className="danger" onClick={() => setConfirmDelete(item.id)}>Löschen</button>
-                    </div>
-                  )}
+                  <PinActions item={item} onEdit={setEditing} onDelete={remove} onLeave={leave} />
                 </div>
               </Popup>
             </Marker>
@@ -251,18 +253,20 @@ export default function MapPage({ username, onLogout }: Props) {
           items={list?.items ?? []}
           totalCities={list?.totalCities ?? 0}
           onShowOnMap={showOnMap}
+          me={username}
           onEdit={setEditing}
           onDelete={remove}
+          onLeave={leave}
         />
       )}
 
       {loadError && <div className="toast error">{loadError}</div>}
 
-      {smoking && <SmokeDialog onClose={() => setSmoking(false)} onPosition={onPosition} onSmoked={added} />}
+      {smoking && <SmokeDialog users={users} onClose={() => setSmoking(false)} onPosition={onPosition} onSmoked={added} />}
 
-      {manual && <ManualDialog onClose={() => setManual(false)} onSaved={added} />}
+      {manual && <ManualDialog users={users} onClose={() => setManual(false)} onSaved={added} />}
 
-      {editing?.source === 'Manual' && <ManualDialog item={editing} onClose={() => setEditing(null)} onSaved={replaced} />}
+      {editing?.source === 'Manual' && <ManualDialog item={editing} users={users} onClose={() => setEditing(null)} onSaved={replaced} />}
 
       {editing?.source === 'Gps' && (
         <Modal title={`${editing.name} bearbeiten`} onClose={() => setEditing(null)}>
@@ -270,9 +274,11 @@ export default function MapPage({ username, onLogout }: Props) {
           <PinForm
             initialDate={editing.smokedOn}
             initialNote={editing.note ?? ''}
+            users={users}
+            initialParticipantIds={editing.participants.map(p => p.id)}
             submitLabel="Speichern"
             onCancel={() => setEditing(null)}
-            onSubmit={async (smokedOn, note) => replaced(await api.updateSmoked(editing.id, smokedOn, note))}
+            onSubmit={async (smokedOn, note, participantIds) => replaced(await api.updateSmoked(editing.id, smokedOn, note, participantIds))}
           />
         </Modal>
       )}

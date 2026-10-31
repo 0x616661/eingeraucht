@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { api, type LocateResponse, type SmokedItem } from './api'
+import { api, type LocateResponse, type SmokedItem, type UserRef } from './api'
 import { formatCoords, looksSwapped, parseCoordinates } from './coords'
 import LocationHit, { AlreadySmoked } from './LocationHit'
 import Modal from './Modal'
@@ -10,12 +10,13 @@ const LOOKUP_DEBOUNCE_MS = 400
 interface Props {
   /** Existing manual entry to edit; creates a new one when absent. */
   item?: SmokedItem
+  users: UserRef[]
   onClose: () => void
   onSaved: (item: SmokedItem) => void
 }
 
 /** Manual entry: only possible by entering GPS coordinates; the server resolves the location. */
-export default function ManualDialog({ item, onClose, onSaved }: Props) {
+export default function ManualDialog({ item, users, onClose, onSaved }: Props) {
   const [text, setText] = useState(item ? formatCoords(item.lat, item.lon) : '')
   const coords = useMemo(() => parseCoordinates(text), [text])
   const key = coords ? formatCoords(coords.lat, coords.lon) : null
@@ -85,14 +86,16 @@ export default function ManualDialog({ item, onClose, onSaved }: Props) {
         <PinForm
           initialDate={item?.smokedOn}
           initialNote={item?.note ?? ''}
+          users={users}
+          initialParticipantIds={item?.participants.map(p => p.id)}
           submitLabel={item ? 'Speichern' : 'Eintragen'}
           disabled={!ready}
           onCancel={onClose}
-          onSubmit={async (smokedOn, note) =>
+          onSubmit={async (smokedOn, note, participantIds) =>
             onSaved(
               item
-                ? await api.updateSmoked(item.id, smokedOn, note, position!)
-                : await api.createSmoked(coords!.lat, coords!.lon, smokedOn, note, 'Manual'),
+                ? await api.updateSmoked(item.id, smokedOn, note, participantIds, position!)
+                : await api.createSmoked(coords!.lat, coords!.lon, smokedOn, note, 'Manual', participantIds),
             )
           }
         />

@@ -75,6 +75,19 @@ public class SmokedCity
     public double Lon { get; set; }
 
     public PinSource Source { get; set; }
+
+    /// <summary>Other users the owner smoked with; the pin shows up for them too.</summary>
+    public List<PinParticipant> Participants { get; set; } = [];
+}
+
+/// <summary>A user added to someone else's pin. Only the owner adds; the participant may leave.</summary>
+public class PinParticipant
+{
+    public int SmokedCityId { get; set; }
+    public SmokedCity SmokedCity { get; set; } = null!;
+    public int UserId { get; set; }
+    public User User { get; set; } = null!;
+    public DateTime AddedAt { get; set; }
 }
 
 public enum PinSource

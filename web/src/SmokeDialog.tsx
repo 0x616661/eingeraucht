@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, type LocateResponse, type SmokedItem } from './api'
+import { api, type LocateResponse, type SmokedItem, type UserRef } from './api'
 import LocationHit, { AlreadySmoked } from './LocationHit'
 import Modal from './Modal'
 import PinForm from './PinForm'
@@ -10,6 +10,7 @@ type Step =
   | { kind: 'located'; lat: number; lon: number; accuracy: number; result: LocateResponse }
 
 interface Props {
+  users: UserRef[]
   onClose: () => void
   onPosition: (lat: number, lon: number) => void
   onSmoked: (item: SmokedItem) => void
@@ -26,7 +27,7 @@ function geolocationMessage(err: GeolocationPositionError) {
   }
 }
 
-export default function SmokeDialog({ onClose, onPosition, onSmoked }: Props) {
+export default function SmokeDialog({ users, onClose, onPosition, onSmoked }: Props) {
   const [step, setStep] = useState<Step>({ kind: 'locating' })
   const [attempt, setAttempt] = useState(0)
 
@@ -88,9 +89,12 @@ export default function SmokeDialog({ onClose, onPosition, onSmoked }: Props) {
           <AlreadySmoked count={step.result.smokedCount} />
           {step.accuracy > 500 && <p className="muted">Achtung: Standort ungenau (±{Math.round(step.accuracy)} m).</p>}
           <PinForm
+            users={users}
             submitLabel={step.result.smokedCount > 0 ? 'Nochmal einrauchen' : 'Einrauchen'}
             onCancel={onClose}
-            onSubmit={async (smokedOn, note) => onSmoked(await api.createSmoked(step.lat, step.lon, smokedOn, note, 'Gps'))}
+            onSubmit={async (smokedOn, note, participantIds) =>
+              onSmoked(await api.createSmoked(step.lat, step.lon, smokedOn, note, 'Gps', participantIds))
+            }
           />
         </>
       )}

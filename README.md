@@ -20,6 +20,10 @@ Die Pinnadel sitzt genau an der gemeldeten Position. Die Listenansicht zeigt all
 Filter nach Bundesland bzw. Land. Im Kartenmodus **„Alle“** erscheinen zusätzlich die Pins der anderen Nutzer in
 Grau, mit Nutzername und Datum. Notizen bleiben privat.
 
+Orte lassen sich beliebig oft einrauchen, jeder Besuch ist ein eigener Pin. Beim Einrauchen oder Bearbeiten
+kann der Ersteller **Mitraucher** auswählen: Der Pin erscheint dann auch bei ihnen (mit „von …“) und zählt für
+ihren Fortschritt. Mitraucher können den Pin nicht bearbeiten, sich aber selbst wieder austragen.
+
 - **Verbotszonen:** live aus OpenStreetMap (Overpass-API) ab Zoomstufe 15. Gezeigt werden 100 m um Schulen, Kitas,
   Spielplätze und Sportstätten sowie Fußgängerzonen (7–20 Uhr)
 - **Nutzer:** kein Self-Signup, Nutzer werden nur über das Konsolen-Tool angelegt

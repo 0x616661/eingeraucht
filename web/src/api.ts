@@ -22,6 +22,11 @@ export interface LocateResponse {
 
 export type PinSource = 'Gps' | 'Manual'
 
+export interface UserRef {
+  id: number
+  username: string
+}
+
 export interface SmokedItem {
   id: number
   locationId: number
@@ -36,6 +41,10 @@ export interface SmokedItem {
   smokedOn: string
   note: string | null
   createdAt: string
+  owner: UserRef
+  /** False when the current user was only added as participant (can leave, not edit). */
+  isOwner: boolean
+  participants: UserRef[]
 }
 
 export interface SmokedList {
@@ -56,6 +65,7 @@ export interface OtherPin {
   lat: number
   lon: number
   smokedOn: string
+  participants: string[]
 }
 
 export interface ZonesResponse {
@@ -109,11 +119,14 @@ export const api = {
     request<LocateResponse>('GET', `/api/locations/locate?lat=${lat}&lon=${lon}`),
   listSmoked: () => request<SmokedList>('GET', '/api/smoked'),
   listOthers: () => request<OtherPin[]>('GET', '/api/smoked/others'),
-  createSmoked: (lat: number, lon: number, smokedOn: string, note: string, source: PinSource) =>
-    request<SmokedItem>('POST', '/api/smoked', { lat, lon, smokedOn, note, source }),
+  createSmoked: (lat: number, lon: number, smokedOn: string, note: string, source: PinSource, participantIds: number[]) =>
+    request<SmokedItem>('POST', '/api/smoked', { lat, lon, smokedOn, note, source, participantIds }),
   /** Position changes are only accepted for manual entries. */
-  updateSmoked: (id: number, smokedOn: string, note: string, position?: { lat: number; lon: number }) =>
-    request<SmokedItem>('PUT', `/api/smoked/${id}`, { smokedOn, note, ...position }),
+  updateSmoked: (id: number, smokedOn: string, note: string, participantIds: number[], position?: { lat: number; lon: number }) =>
+    request<SmokedItem>('PUT', `/api/smoked/${id}`, { smokedOn, note, participantIds, ...position }),
+  /** Removes the current user from someone else's pin. */
+  leaveSmoked: (id: number) => request<void>('DELETE', `/api/smoked/${id}/participation`),
+  users: () => request<UserRef[]>('GET', '/api/users'),
   deleteSmoked: (id: number) => request<void>('DELETE', `/api/smoked/${id}`),
   zones: (b: { south: number; west: number; north: number; east: number }, signal: AbortSignal) =>
     request<ZonesResponse>(
@@ -142,3 +155,6 @@ export const regionLabel = (p: { countryCode: string; region: string }) =>
 /** Grouping key for the list: Bundesland in Germany, country elsewhere. */
 export const groupLabel = (p: { countryCode: string; region: string }) =>
   p.countryCode === 'DE' ? p.region : countryName(p.countryCode)
+
+/** "mit Anna, Ben" */
+export const withLabel = (names: string[]) => (names.length ? `mit ${names.join(', ')}` : '')

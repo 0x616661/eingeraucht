@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { formatDate, groupLabel, kindLabel, regionLabel, type SmokedItem } from './api'
 import { formatCoords } from './coords'
+import { PinActions, PinPeople } from './PinParts'
 
 type SortKey = 'date-desc' | 'date-asc' | 'name' | 'group'
 
@@ -21,13 +22,15 @@ interface Props {
   onShowOnMap: (item: SmokedItem) => void
   onEdit: (item: SmokedItem) => void
   onDelete: (id: number) => Promise<void>
+  onLeave: (id: number) => Promise<void>
+  /** Current username, left out of the "mit …" line. */
+  me: string
 }
 
-export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDelete }: Props) {
+export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDelete, onLeave, me }: Props) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('date-desc')
   const [groupFilter, setGroupFilter] = useState<string | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
 
   // Locations can be smoked several times: progress counts distinct locations, not pins.
   const stats = useMemo(() => {
@@ -68,7 +71,8 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
     const q = query.trim().toLocaleLowerCase('de')
     return items
       .filter(i => !groupFilter || groupLabel(i) === groupFilter)
-      .filter(i => !q || [i.name, regionLabel(i), i.note ?? ''].some(s => s.toLocaleLowerCase('de').includes(q)))
+      // People are searchable too, e.g. all pins with Julian.
+      .filter(i => !q || [i.name, regionLabel(i), i.note ?? '', i.owner.username, ...i.participants.map(p => p.username)].some(s => s.toLocaleLowerCase('de').includes(q)))
       .sort(SORTERS[sort])
   }, [items, query, sort, groupFilter])
 
@@ -106,7 +110,7 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
 
       {items.length > 0 && (
         <div className="list-toolbar">
-          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Ort, Region, Land oder Notiz suchen…" />
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Ort, Region, Notiz oder Person suchen…" />
           <select value={sort} onChange={e => setSort(e.target.value as SortKey)} aria-label="Sortierung">
             <option value="date-desc">Neueste zuerst</option>
             <option value="date-asc">Älteste zuerst</option>
@@ -136,23 +140,14 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
             <p className="muted">
               {regionLabel(item)} · {formatDate(item.smokedOn)}
             </p>
+            <PinPeople item={item} me={me} />
             {item.note && <p className="note">{item.note}</p>}
             <p className="coords">
               {item.source === 'Manual' ? '✍️ manuell' : '📍 GPS'} · {formatCoords(item.lat, item.lon)}
             </p>
-            {confirmDelete === item.id ? (
-              <div className="actions">
-                <span>Wirklich löschen?</span>
-                <button onClick={() => setConfirmDelete(null)}>Nein</button>
-                <button className="danger" onClick={() => onDelete(item.id).then(() => setConfirmDelete(null))}>Löschen</button>
-              </div>
-            ) : (
-              <div className="actions">
-                <button onClick={() => onShowOnMap(item)}>Auf Karte</button>
-                <button onClick={() => onEdit(item)}>Bearbeiten</button>
-                <button className="danger" onClick={() => setConfirmDelete(item.id)}>Löschen</button>
-              </div>
-            )}
+            <PinActions item={item} onEdit={onEdit} onDelete={onDelete} onLeave={onLeave}>
+              <button onClick={() => onShowOnMap(item)}>Auf Karte</button>
+            </PinActions>
           </li>
         ))}
       </ul>
