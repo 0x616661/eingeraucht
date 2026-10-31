@@ -147,7 +147,7 @@ public class ZoneApiTests
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<EingerauchtDbContext>();
-            await db.ZoneTiles.ExecuteUpdateAsync(t => t.SetProperty(x => x.FetchedAt, DateTime.UtcNow.AddDays(-30)));
+            await db.ZoneTiles.ExecuteUpdateAsync(t => t.SetProperty(x => x.FetchedAt, DateTime.UtcNow.AddMonths(-7)));
         }
         foreach (var host in new[] { "first.test", "second.test", "third.test" })
             factory.Overpass.Statuses[host] = new([HttpStatusCode.TooManyRequests]);
@@ -156,6 +156,25 @@ public class ZoneApiTests
 
         Assert.Equal(2, res!.Elements.Count);
         Assert.Equal(4, factory.Overpass.Calls.Count); // initial fetch + one failed refresh round
+    }
+
+    [Theory]
+    [InlineData(5, 1)]   // younger than half a year: served from cache
+    [InlineData(7, 2)]   // older: refreshed from Overpass
+    public async Task Cached_tiles_stay_valid_for_half_a_year(int ageMonths, int expectedOverpassCalls)
+    {
+        await using var factory = new ZoneApiFactory();
+        var client = await LoginAsync(factory);
+        await client.GetFromJsonAsync<ZonesResponse>(Url);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<EingerauchtDbContext>();
+            await db.ZoneTiles.ExecuteUpdateAsync(t => t.SetProperty(x => x.FetchedAt, DateTime.UtcNow.AddMonths(-ageMonths)));
+        }
+        await client.GetFromJsonAsync<ZonesResponse>(Url);
+
+        Assert.Equal(expectedOverpassCalls, factory.Overpass.Calls.Count);
     }
 
     [Fact]

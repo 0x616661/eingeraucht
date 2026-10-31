@@ -143,7 +143,7 @@ Schema-Änderungen:
 - Die Verbotszonen gibt es nur in Deutschland, denn das KCanG gilt nur hier. Sie sind eine Vereinfachung: KCanG §5 spricht von „Sichtweite", angenommen werden 100 m.
   Grundlage sind OSM-Daten, alle Angaben sind ohne Gewähr.
 - Die Verbotszonen-Daten holt das **Backend** von den öffentlichen Overpass-Servern, nicht der Browser. Es cacht
-  sie pro Kartenkachel (ca. 2 km) 14 Tage lang in SQLite, für alle Nutzer gemeinsam. Es läuft immer nur eine
+  sie pro Kartenkachel (ca. 2 km) ein halbes Jahr lang in SQLite, für alle Nutzer gemeinsam. Es läuft immer nur eine
   Overpass-Abfrage gleichzeitig, ein überlasteter Server (429/5xx/Timeout) wird 5 Minuten pausiert, und bei
   Ausfall werden ältere Cache-Daten ausgeliefert. Das Overlay erscheint erst ab Zoom 15.
 - Die öffentlichen Overpass-Server sind zeitweise komplett überlastet. Mit einer eigenen Instanz (oder anderen

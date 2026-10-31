@@ -30,6 +30,6 @@ public class EingerauchtOptions
         "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     ];
 
-    /// <summary>How long cached zone tiles count as fresh; older ones are refreshed but still served if Overpass fails.</summary>
-    public int ZoneCacheDays { get; set; } = 14;
+    /// <summary>How long cached zone tiles count as fresh (half a year); older ones are refreshed but still served if Overpass fails.</summary>
+    public int ZoneCacheMonths { get; set; } = 6;
 }

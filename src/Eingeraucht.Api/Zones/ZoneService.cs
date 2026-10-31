@@ -63,7 +63,7 @@ public sealed class ZoneService(IServiceScopeFactory scopes, OverpassClient over
 
     private List<Tile> Stale(List<Tile> tiles, Dictionary<Tile, (DateTime FetchedAt, List<OsmElement> Elements)> cached)
     {
-        var freshAfter = DateTime.UtcNow.AddDays(-options.ZoneCacheDays);
+        var freshAfter = DateTime.UtcNow.AddMonths(-options.ZoneCacheMonths);
         return tiles.Where(t => !cached.TryGetValue(t, out var c) || c.FetchedAt < freshAfter).ToList();
     }
 
