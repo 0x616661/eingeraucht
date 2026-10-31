@@ -1,6 +1,6 @@
 import type L from 'leaflet'
 import { useCallback, useEffect, useState } from 'react'
-import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
+import { AttributionControl, MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import { api, formatDate, kindLabel, type OtherPin, regionLabel, type SmokedItem, type SmokedList, type UserRef, withLabel } from './api'
 import { formatCoords } from './coords'
 import ListView from './ListView'
@@ -155,12 +155,14 @@ export default function MapPage({ username, onLogout }: Props) {
       </header>
 
       <div className={view === 'map' ? 'map-view' : 'map-view hidden'}>
-        <MapContainer ref={setMap} bounds={GERMANY} className="map" zoomControl={false} minZoom={3} maxBounds={EUROPE}>
+        <MapContainer ref={setMap} bounds={GERMANY} className="map" zoomControl={false} attributionControl={false} minZoom={3} maxBounds={EUROPE}>
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende · Orte &copy; GeoBasis-DE / BKG, GeoNames'
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende · BKG · GeoNames'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxZoom={19}
           />
+          {/* Short, one line: the full source credits are in the list view. */}
+          <AttributionControl position="bottomright" prefix={false} />
           {zonesOn && <ZonesLayer onStatus={onZonesStatus} />}
           {position && <Marker position={position} icon={positionIcon} interactive={false} />}
           {pinMode === 'all' && others?.map(pin => (
@@ -239,11 +241,11 @@ export default function MapPage({ username, onLogout }: Props) {
         </div>
 
         <div className="smoke-actions">
+          <button className="manual-button" onClick={() => setManual(true)} aria-label="Manuell mit Koordinaten eintragen" title="Manuell mit Koordinaten eintragen">
+            +
+          </button>
           <button className="smoke-button" onClick={() => setSmoking(true)}>
             🌿 Hier einrauchen
-          </button>
-          <button className="manual-button" onClick={() => setManual(true)}>
-            Koordinaten eingeben
           </button>
         </div>
       </div>
