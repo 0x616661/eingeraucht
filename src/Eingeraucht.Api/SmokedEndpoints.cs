@@ -5,20 +5,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eingeraucht.Api;
 
+/// <summary>Pins of both activities (smoke and beer); the client splits them into separate maps and lists.</summary>
 public static class SmokedEndpoints
 {
     public record UserRef(int Id, string Username);
 
     /// <param name="IsOwner">False when the current user was only added as a participant.</param>
     public record SmokedItem(int Id, int LocationId, string Name, string Bez, LocationKind Kind, string CountryCode, string Region,
-        double Lat, double Lon, PinSource Source, DateOnly SmokedOn, string? Note, DateTime CreatedAt,
+        double Lat, double Lon, PinSource Source, PinActivity Activity, DateOnly SmokedOn, string? Note, DateTime CreatedAt,
         UserRef Owner, bool IsOwner, List<UserRef> Participants);
 
     /// <param name="TotalCities">Number of German cities, for the "X of N cities" progress.</param>
     public record SmokedListResponse(int TotalCities, List<SmokedItem> Items);
 
     public record CreateRequest(double Lat, double Lon, DateOnly? SmokedOn, string? Note, PinSource Source = PinSource.Gps,
-        List<int>? ParticipantIds = null);
+        List<int>? ParticipantIds = null, PinActivity Activity = PinActivity.Smoke);
 
     /// <param name="Lat">New position; only allowed for manually entered pins.</param>
     /// <param name="ParticipantIds">New participant list; unchanged when null.</param>
@@ -26,7 +27,7 @@ public static class SmokedEndpoints
 
     /// <summary>Another user's pin. Notes stay private and are deliberately not included.</summary>
     public record OtherPin(int Id, string Username, string Name, string Bez, LocationKind Kind, string CountryCode, string Region,
-        double Lat, double Lon, DateOnly SmokedOn, List<string> Participants);
+        double Lat, double Lon, PinActivity Activity, DateOnly SmokedOn, List<string> Participants);
 
     public static void MapSmokedEndpoints(this RouteGroupBuilder api)
     {
@@ -56,7 +57,7 @@ public static class SmokedEndpoints
                 .Where(s => s.UserId != userId && !s.Participants.Any(p => p.UserId == userId))
                 .OrderBy(s => s.SmokedOn)
                 .Select(s => new OtherPin(s.Id, s.User.Username, s.Location.Name, s.Location.Bez, s.Location.Kind,
-                    s.Location.CountryCode, s.Location.Region, s.Lat, s.Lon, s.SmokedOn,
+                    s.Location.CountryCode, s.Location.Region, s.Lat, s.Lon, s.Activity, s.SmokedOn,
                     s.Participants.OrderBy(p => p.User.Username).Select(p => p.User.Username).ToList()))
                 .ToListAsync();
             return Results.Ok(pins);
@@ -77,6 +78,7 @@ public static class SmokedEndpoints
                 Lat = req.Lat,
                 Lon = req.Lon,
                 Source = req.Source,
+                Activity = req.Activity,
                 SmokedOn = req.SmokedOn ?? DateOnly.FromDateTime(DateTime.Now),
                 Note = Normalize(req.Note),
                 CreatedAt = DateTime.UtcNow,
@@ -146,7 +148,7 @@ public static class SmokedEndpoints
         var wanted = ids.Where(i => i != ownerId).ToHashSet();
         var existing = await db.Users.Where(u => wanted.Contains(u.Id)).Select(u => u.Id).ToListAsync();
         if (existing.Count != wanted.Count)
-            return Results.Problem("Unbekannter Nutzer als Mitraucher.", statusCode: StatusCodes.Status400BadRequest);
+            return Results.Problem("Unbekannter Nutzer als Teilnehmer.", statusCode: StatusCodes.Status400BadRequest);
 
         entity.Participants.RemoveAll(p => !wanted.Contains(p.UserId));
         foreach (var id in wanted.Where(id => entity.Participants.All(p => p.UserId != id)))
@@ -170,7 +172,7 @@ public static class SmokedEndpoints
 
     private static IQueryable<SmokedItem> Project(IQueryable<SmokedCity> query, int userId) =>
         query.Select(s => new SmokedItem(s.Id, s.LocationId, s.Location.Name, s.Location.Bez, s.Location.Kind, s.Location.CountryCode,
-            s.Location.Region, s.Lat, s.Lon, s.Source, s.SmokedOn, s.Note, s.CreatedAt,
+            s.Location.Region, s.Lat, s.Lon, s.Source, s.Activity, s.SmokedOn, s.Note, s.CreatedAt,
             new UserRef(s.UserId, s.User.Username),
             s.UserId == userId,
             s.Participants.OrderBy(p => p.User.Username).Select(p => new UserRef(p.UserId, p.User.Username)).ToList()));

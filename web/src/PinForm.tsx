@@ -10,14 +10,16 @@ interface Props {
   users: UserRef[]
   initialParticipantIds?: number[]
   submitLabel: string
+  /** Legend of the participant chips, e.g. "Mitraucher". */
+  participantsLabel: string
   /** Blocks submitting, e.g. while the position is not valid yet. */
   disabled?: boolean
   onSubmit: (smokedOn: string, note: string, participantIds: number[]) => Promise<void>
   onCancel: () => void
 }
 
-/** Date, note and participants form shared by "einrauchen" and "bearbeiten". */
-export default function PinForm({ initialDate, initialNote, users, initialParticipantIds, submitLabel, disabled, onSubmit, onCancel }: Props) {
+/** Date, note and participants form shared by adding and editing pins of both activities. */
+export default function PinForm({ initialDate, initialNote, users, initialParticipantIds, submitLabel, participantsLabel, disabled, onSubmit, onCancel }: Props) {
   const [date, setDate] = useState(initialDate ?? todayIso())
   const [note, setNote] = useState(initialNote ?? '')
   const [participants, setParticipants] = useState<number[]>(initialParticipantIds ?? [])
@@ -49,7 +51,7 @@ export default function PinForm({ initialDate, initialNote, users, initialPartic
       </label>
       {users.length > 0 && (
         <fieldset className="participants">
-          <legend>Mitraucher <span className="muted">(optional)</span></legend>
+          <legend>{participantsLabel} <span className="muted">(optional)</span></legend>
           <div className="state-chips">
             {users.map(u => {
               const on = participants.includes(u.id)

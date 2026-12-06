@@ -130,6 +130,38 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Beer_pins_are_separate_from_smoke_pins()
+    {
+        var client = await LoginAsync("prost");
+        var buddy = await LoginAsync("kumpel");
+        string LocateUrl(string? activity) =>
+            FormattableString.Invariant($"/api/locations/locate?lat={Lat}&lon={Lon}") + (activity is null ? "" : $"&activity={activity}");
+
+        var smoke = await (await client.PostAsJsonAsync("/api/smoked", new { lat = Lat, lon = Lon }))
+            .Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+        Assert.Equal(PinActivity.Smoke, smoke!.Activity);
+
+        var created = await client.PostAsJsonAsync("/api/smoked", new { lat = Lat, lon = Lon, activity = "Beer", note = "Pils" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var beer = await created.Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+        Assert.Equal((PinActivity.Beer, "Heidelberg"), (beer!.Activity, beer.Name));
+
+        // Each activity counts its own visits; without a parameter it is smoke.
+        Assert.Equal(1, (await client.GetFromJsonAsync<LocationEndpoints.LocateResponse>(LocateUrl(null), Json))!.SmokedCount);
+        Assert.Equal(1, (await client.GetFromJsonAsync<LocationEndpoints.LocateResponse>(LocateUrl("Beer"), Json))!.SmokedCount);
+
+        // The list carries both, the client splits them; editing keeps the activity.
+        var items = (await client.GetFromJsonAsync<SmokedEndpoints.SmokedListResponse>("/api/smoked", Json))!.Items;
+        Assert.Equal([PinActivity.Smoke, PinActivity.Beer], items.Select(i => i.Activity).Order());
+        var edited = await (await client.PutAsJsonAsync($"/api/smoked/{beer.Id}", new { smokedOn = "2026-01-01" }))
+            .Content.ReadFromJsonAsync<SmokedEndpoints.SmokedItem>(Json);
+        Assert.Equal(PinActivity.Beer, edited!.Activity);
+
+        var others = await buddy.GetFromJsonAsync<List<SmokedEndpoints.OtherPin>>("/api/smoked/others", Json);
+        Assert.Equal(PinActivity.Beer, Assert.Single(others!, p => p.Id == beer.Id).Activity);
+    }
+
+    [Fact]
     public async Task Pin_is_placed_at_reported_position()
     {
         var client = await LoginAsync("position");

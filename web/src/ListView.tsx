@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { formatDate, groupLabel, kindLabel, regionLabel, type SmokedItem } from './api'
+import { ACTIVITIES } from './activities'
+import { type Activity, formatDate, groupLabel, kindLabel, regionLabel, type SmokedItem } from './api'
 import { formatCoords } from './coords'
 import { PinActions, PinPeople } from './PinParts'
 
@@ -17,6 +18,8 @@ const SORTERS: Record<SortKey, (a: SmokedItem, b: SmokedItem) => number> = {
 }
 
 interface Props {
+  /** All items belong to this activity. */
+  activity: Activity
   items: SmokedItem[]
   totalCities: number
   onShowOnMap: (item: SmokedItem) => void
@@ -27,7 +30,8 @@ interface Props {
   me: string
 }
 
-export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDelete, onLeave, me }: Props) {
+export default function ListView({ activity, items, totalCities, onShowOnMap, onEdit, onDelete, onLeave, me }: Props) {
+  const t = ACTIVITIES[activity]
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('date-desc')
   const [groupFilter, setGroupFilter] = useState<string | null>(null)
@@ -83,7 +87,7 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
       <section className="list-summary">
         <div className="big-number">
           <strong>{stats.cities}</strong>
-          <span className="muted">von {totalCities.toLocaleString('de-DE')} deutschen Städten eingeraucht</span>
+          <span className="muted">von {totalCities.toLocaleString('de-DE')} deutschen Städten {t.done}</span>
         </div>
         <div className="progress"><div style={{ width: `${percent}%` }} /></div>
         <span className="muted small">
@@ -120,7 +124,7 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
         </div>
       )}
 
-      {items.length === 0 && <p className="empty muted">Noch nichts eingeraucht. Los geht's! 🌿</p>}
+      {items.length === 0 && <p className="empty muted">{t.empty}</p>}
       {items.length > 0 && visible.length === 0 && <p className="empty muted">Keine Treffer.</p>}
 
       <ul className="city-cards">
@@ -130,7 +134,7 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
               <h3>{item.name}</h3>
               <span className="badges">
                 {(visits.get(item.id)?.total ?? 1) > 1 && (
-                  <span className="badge visit" title={`${visits.get(item.id)!.total}× eingeraucht`}>
+                  <span className="badge visit" title={`${visits.get(item.id)!.total}× ${t.done}`}>
                     {visits.get(item.id)!.nth}. Mal
                   </span>
                 )}
@@ -153,7 +157,7 @@ export default function ListView({ items, totalCities, onShowOnMap, onEdit, onDe
       </ul>
 
       <p className="disclaimer">
-        Verbotszonen nach KCanG §5 (nur Deutschland) aus OpenStreetMap, vereinfacht als 100-m-Radius. Angaben ohne Gewähr.
+        {activity === 'Smoke' && 'Verbotszonen nach KCanG §5 (nur Deutschland) aus OpenStreetMap, vereinfacht als 100-m-Radius. Angaben ohne Gewähr. '}
         Orte: © GeoBasis-DE / BKG (VG250) · GeoNames (CC BY 4.0).
       </p>
     </div>

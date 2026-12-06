@@ -16,11 +16,14 @@ export interface LocatedPlace {
 
 export interface LocateResponse {
   location: LocatedPlace | null
-  /** How often the current user has already smoked this location. */
+  /** How often the current user already has a pin of the requested activity here. */
   smokedCount: number
 }
 
 export type PinSource = 'Gps' | 'Manual'
+
+/** "Hier einrauchen" or "Hier lecker Bierchen"; each has its own map, list and progress. */
+export type Activity = 'Smoke' | 'Beer'
 
 export interface UserRef {
   id: number
@@ -38,6 +41,7 @@ export interface SmokedItem {
   lat: number
   lon: number
   source: PinSource
+  activity: Activity
   smokedOn: string
   note: string | null
   createdAt: string
@@ -64,6 +68,7 @@ export interface OtherPin {
   region: string
   lat: number
   lon: number
+  activity: Activity
   smokedOn: string
   participants: string[]
 }
@@ -115,12 +120,12 @@ export const api = {
   login: (username: string, password: string) =>
     request<{ username: string }>('POST', '/api/auth/login', { username, password }),
   logout: () => request<void>('POST', '/api/auth/logout'),
-  locate: (lat: number, lon: number) =>
-    request<LocateResponse>('GET', `/api/locations/locate?lat=${lat}&lon=${lon}`),
+  locate: (lat: number, lon: number, activity: Activity) =>
+    request<LocateResponse>('GET', `/api/locations/locate?lat=${lat}&lon=${lon}&activity=${activity}`),
   listSmoked: () => request<SmokedList>('GET', '/api/smoked'),
   listOthers: () => request<OtherPin[]>('GET', '/api/smoked/others'),
-  createSmoked: (lat: number, lon: number, smokedOn: string, note: string, source: PinSource, participantIds: number[]) =>
-    request<SmokedItem>('POST', '/api/smoked', { lat, lon, smokedOn, note, source, participantIds }),
+  createSmoked: (activity: Activity, lat: number, lon: number, smokedOn: string, note: string, source: PinSource, participantIds: number[]) =>
+    request<SmokedItem>('POST', '/api/smoked', { activity, lat, lon, smokedOn, note, source, participantIds }),
   /** Position changes are only accepted for manual entries. */
   updateSmoked: (id: number, smokedOn: string, note: string, participantIds: number[], position?: { lat: number; lon: number }) =>
     request<SmokedItem>('PUT', `/api/smoked/${id}`, { smokedOn, note, participantIds, ...position }),

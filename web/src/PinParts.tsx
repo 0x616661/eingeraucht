@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react'
+import { ACTIVITIES } from './activities'
 import type { SmokedItem } from './api'
 
 /** "von Tim · mit Julian, Anna" – who smoked together; the current user is left out. */
@@ -30,7 +31,7 @@ export function PinActions({ item, onEdit, onDelete, onLeave, children }: Action
   if (confirming) {
     return (
       <div className="actions">
-        <span>{item.isOwner ? 'Wirklich löschen?' : 'Dich aus diesem Einrauchen entfernen?'}</span>
+        <span>{item.isOwner ? 'Wirklich löschen?' : ACTIVITIES[item.activity].leave}</span>
         <button onClick={() => setConfirming(false)}>Nein</button>
         <button className="danger" onClick={() => (item.isOwner ? onDelete(item.id) : onLeave(item.id))}>
           {item.isOwner ? 'Löschen' : 'Entfernen'}

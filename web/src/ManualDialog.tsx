@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { api, type LocateResponse, type SmokedItem, type UserRef } from './api'
+import { ACTIVITIES, ACTIVITY_LIST } from './activities'
+import { type Activity, api, type LocateResponse, type SmokedItem, type UserRef } from './api'
 import { formatCoords, looksSwapped, parseCoordinates } from './coords'
 import LocationHit, { AlreadySmoked } from './LocationHit'
 import Modal from './Modal'
@@ -10,36 +11,44 @@ const LOOKUP_DEBOUNCE_MS = 400
 interface Props {
   /** Existing manual entry to edit; creates a new one when absent. */
   item?: SmokedItem
+  /** Activity of a new entry; editing keeps the item's own. */
+  activity: Activity
+  /** Lets the user switch the activity of a new entry (combined map). */
+  chooseActivity?: boolean
   users: UserRef[]
   onClose: () => void
   onSaved: (item: SmokedItem) => void
 }
 
 /** Manual entry: only possible by entering GPS coordinates; the server resolves the location. */
-export default function ManualDialog({ item, users, onClose, onSaved }: Props) {
+export default function ManualDialog({ item, activity: initialActivity, chooseActivity, users, onClose, onSaved }: Props) {
+  const [activity, setActivity] = useState<Activity>(item?.activity ?? initialActivity)
+  const t = ACTIVITIES[activity]
   const [text, setText] = useState(item ? formatCoords(item.lat, item.lon) : '')
   const coords = useMemo(() => parseCoordinates(text), [text])
   const key = coords ? formatCoords(coords.lat, coords.lon) : null
+  // The visit count depends on the activity, so it is part of the lookup key.
+  const lookupKey = key && `${activity}:${key}`
   const [lookup, setLookup] = useState<{ key: string; result?: LocateResponse; error?: string } | null>(null)
 
   useEffect(() => {
-    if (!coords || !key) return
+    if (!coords || !lookupKey) return
     let cancelled = false
     const timer = window.setTimeout(async () => {
       try {
-        const result = await api.locate(coords.lat, coords.lon)
-        if (!cancelled) setLookup({ key, result })
+        const result = await api.locate(coords.lat, coords.lon, activity)
+        if (!cancelled) setLookup({ key: lookupKey, result })
       } catch (err) {
-        if (!cancelled) setLookup({ key, error: err instanceof Error ? err.message : 'Fehler beim Bestimmen der Stadt.' })
+        if (!cancelled) setLookup({ key: lookupKey, error: err instanceof Error ? err.message : 'Fehler beim Bestimmen der Stadt.' })
       }
     }, LOOKUP_DEBOUNCE_MS)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [coords, key])
+  }, [coords, lookupKey, activity])
 
-  const current = lookup && lookup.key === key ? lookup : null
+  const current = lookup && lookup.key === lookupKey ? lookup : null
   const location = current?.result?.location ?? null
   // When editing, the pin itself must not count as an earlier visit.
   const earlierVisits = Math.max(0, (current?.result?.smokedCount ?? 0) - (item && location?.id === item.locationId ? 1 : 0))
@@ -62,13 +71,22 @@ export default function ManualDialog({ item, users, onClose, onSaved }: Props) {
   else status = (
     <>
       <LocationHit location={location} prefix="📍" />
-      <AlreadySmoked count={earlierVisits} adding={!item} />
+      <AlreadySmoked activity={activity} count={earlierVisits} adding={!item} />
     </>
   )
 
   return (
-    <Modal title={item ? `${item.name} bearbeiten` : 'Manuell eintragen'} onClose={onClose}>
+    <Modal title={item ? `${item.name} bearbeiten` : 'Manuell eintragen'} onClose={onClose} className={t.theme}>
       <div className="pin-form">
+        {chooseActivity && !item && (
+          <div className="segmented" role="group" aria-label="Was machst du?">
+            {ACTIVITY_LIST.map(a => (
+              <button key={a} type="button" className={a === activity ? `active ${ACTIVITIES[a].theme}` : ''} aria-pressed={a === activity} onClick={() => setActivity(a)}>
+                {ACTIVITIES[a].emoji} {ACTIVITIES[a].tab}
+              </button>
+            ))}
+          </div>
+        )}
         <label>
           GPS-Koordinaten
           <input
@@ -88,14 +106,15 @@ export default function ManualDialog({ item, users, onClose, onSaved }: Props) {
           initialNote={item?.note ?? ''}
           users={users}
           initialParticipantIds={item?.participants.map(p => p.id)}
-          submitLabel={item ? 'Speichern' : 'Eintragen'}
+          submitLabel={item ? 'Speichern' : t.submit}
+          participantsLabel={t.participants}
           disabled={!ready}
           onCancel={onClose}
           onSubmit={async (smokedOn, note, participantIds) =>
             onSaved(
               item
                 ? await api.updateSmoked(item.id, smokedOn, note, participantIds, position!)
-                : await api.createSmoked(coords!.lat, coords!.lon, smokedOn, note, 'Manual', participantIds),
+                : await api.createSmoked(activity, coords!.lat, coords!.lon, smokedOn, note, 'Manual', participantIds),
             )
           }
         />

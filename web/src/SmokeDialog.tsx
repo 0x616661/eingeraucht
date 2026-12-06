@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api, type LocateResponse, type SmokedItem, type UserRef } from './api'
+import { ACTIVITIES } from './activities'
+import { type Activity, api, type LocateResponse, type SmokedItem, type UserRef } from './api'
 import LocationHit, { AlreadySmoked } from './LocationHit'
 import Modal from './Modal'
 import PinForm from './PinForm'
@@ -10,6 +11,7 @@ type Step =
   | { kind: 'located'; lat: number; lon: number; accuracy: number; result: LocateResponse }
 
 interface Props {
+  activity: Activity
   users: UserRef[]
   onClose: () => void
   onPosition: (lat: number, lon: number) => void
@@ -27,7 +29,8 @@ function geolocationMessage(err: GeolocationPositionError) {
   }
 }
 
-export default function SmokeDialog({ users, onClose, onPosition, onSmoked }: Props) {
+export default function SmokeDialog({ activity, users, onClose, onPosition, onSmoked }: Props) {
+  const t = ACTIVITIES[activity]
   const [step, setStep] = useState<Step>({ kind: 'locating' })
   const [attempt, setAttempt] = useState(0)
 
@@ -43,7 +46,7 @@ export default function SmokeDialog({ users, onClose, onPosition, onSmoked }: Pr
         const { latitude: lat, longitude: lon, accuracy } = pos.coords
         onPosition(lat, lon)
         try {
-          const result = await api.locate(lat, lon)
+          const result = await api.locate(lat, lon, activity)
           if (!cancelled) setStep({ kind: 'located', lat, lon, accuracy, result })
         } catch (err) {
           if (!cancelled) setStep({ kind: 'error', message: err instanceof Error ? err.message : 'Fehler beim Bestimmen der Stadt.' })
@@ -55,7 +58,7 @@ export default function SmokeDialog({ users, onClose, onPosition, onSmoked }: Pr
     return () => {
       cancelled = true
     }
-  }, [attempt, onPosition])
+  }, [attempt, onPosition, activity])
 
   const retry = (
     <div className="actions">
@@ -65,7 +68,7 @@ export default function SmokeDialog({ users, onClose, onPosition, onSmoked }: Pr
   )
 
   return (
-    <Modal title="Hier einrauchen" onClose={onClose}>
+    <Modal title={t.action} onClose={onClose} className={t.theme}>
       {step.kind === 'locating' && <p className="status"><span className="spinner" /> Bestimme deinen Standort…</p>}
 
       {step.kind === 'error' && (
@@ -86,14 +89,15 @@ export default function SmokeDialog({ users, onClose, onPosition, onSmoked }: Pr
       {step.kind === 'located' && step.result.location !== null && (
         <>
           <LocationHit location={step.result.location} prefix="Du bist in" />
-          <AlreadySmoked count={step.result.smokedCount} />
+          <AlreadySmoked activity={activity} count={step.result.smokedCount} />
           {step.accuracy > 500 && <p className="muted">Achtung: Standort ungenau (±{Math.round(step.accuracy)} m).</p>}
           <PinForm
             users={users}
-            submitLabel={step.result.smokedCount > 0 ? 'Nochmal einrauchen' : 'Einrauchen'}
+            submitLabel={step.result.smokedCount > 0 ? t.submitAgain : t.submit}
+            participantsLabel={t.participants}
             onCancel={onClose}
             onSubmit={async (smokedOn, note, participantIds) =>
-              onSmoked(await api.createSmoked(step.lat, step.lon, smokedOn, note, 'Gps', participantIds))
+              onSmoked(await api.createSmoked(activity, step.lat, step.lon, smokedOn, note, 'Gps', participantIds))
             }
           />
         </>

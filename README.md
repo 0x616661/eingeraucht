@@ -20,6 +20,12 @@ Die Pinnadel sitzt genau an der gemeldeten Position. Die Listenansicht zeigt all
 Filter nach Bundesland bzw. Land. Im Kartenmodus **„Alle“** erscheinen zusätzlich die Pins der anderen Nutzer in
 Grau, mit Nutzername und Datum. Notizen bleiben privat.
 
+**🍺 Hier lecker Bierchen:** Parallel zum Einrauchen gibt es Bier-Pins mit eigenem Reiter, eigener Karte
+(bernsteinfarbene Krug-Pins), eigener Städteübersicht und eigenem Fortschritt („X von 2.057 Städten
+angestoßen“). Alles andere funktioniert genauso: GPS oder manuell, mehrfache Besuche, **Mittrinker**,
+Pins der anderen. Der Reiter **„Beide“** zeigt Rauch- und Bier-Pins zusammen auf einer Karte. Verbotszonen
+gibt es nur beim Einrauchen und auf der kombinierten Karte.
+
 Orte lassen sich beliebig oft einrauchen, jeder Besuch ist ein eigener Pin. Beim Einrauchen oder Bearbeiten
 kann der Ersteller **Mitraucher** auswählen: Der Pin erscheint dann auch bei ihnen (mit „von …“) und zählt für
 ihren Fortschritt. Mitraucher können den Pin nicht bearbeiten, sich aber selbst wieder austragen.

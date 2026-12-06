@@ -1,7 +1,9 @@
 :root {
-  --green: #2f9e44;
+  --accent: #2f9e44;
+  --accent-hover: #2b8a3e;
+  --accent-text: #2b8a3e;
   --green-dark: #14281d;
-  --green-soft: #ebfbee;
+  --accent-soft: #ebfbee;
   --bg: #ffffff;
   --text: #1b1f1c;
   --muted: #6b746e;
@@ -13,6 +15,10 @@
   color: var(--text);
   -webkit-text-size-adjust: 100%;
 }
+
+/* Accent colours per activity; set on the app, a dialog or a popup. Green (smoke) is the default. */
+.theme-smoke { --accent: #2f9e44; --accent-hover: #2b8a3e; --accent-text: #2b8a3e; --accent-soft: #ebfbee; }
+.theme-beer { --accent: #e67700; --accent-hover: #d9480f; --accent-text: #c25e00; --accent-soft: #fff4e6; }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--green-dark);}
@@ -29,8 +35,8 @@ button {
 }
 button:hover { background: #f4f6f5; }
 button:disabled { opacity: 0.6; cursor: default; }
-button.primary { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
-button.primary:hover { background: #2b8a3e; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: var(--accent-hover); }
 button.danger { color: var(--danger); border-color: #ffc9c9; }
 .icon-button { border: none; background: none; font-size: 1.1rem; padding: 0.25rem 0.5rem; }
 
@@ -41,7 +47,7 @@ input, textarea {
   padding: 0.55rem 0.7rem;
   background: #fff;
 }
-input:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: -1px; }
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; position: relative; }
 
 .muted { color: var(--muted); font-weight: 400; }
@@ -121,11 +127,11 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 0.25rem; }
 .swatch.red { background: rgba(224, 49, 49, 0.5); border: 1px solid #e03131; }
 .swatch.orange { background: #f08c00; }
-.swatch.green { background: #2f9e44; border-radius: 50%; }
+.swatch.own { background: var(--accent); border-radius: 50%; }
 .swatch.grey { background: #9aa1a7; border-radius: 50%; }
 .pin-mode { display: flex; background: #fff; border-radius: 8px; box-shadow: var(--shadow); padding: 2px; gap: 2px; }
 .pin-mode button { border: none; border-radius: 6px; padding: 0.4rem 0.75rem; font-weight: 600; }
-.pin-mode button.active { background: var(--green); color: #fff; }
+.pin-mode button.active { background: var(--accent); color: #fff; }
 .pin-icon.other { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); opacity: 0.9; }
 
 .smoke-button {
@@ -135,7 +141,7 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   margin: 0 auto;
   min-height: 3.5rem;
   white-space: nowrap;
-  background: var(--green);
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -144,7 +150,7 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   font-weight: 700;
   box-shadow: 0 6px 22px rgba(20, 40, 29, 0.45);
 }
-.smoke-button:hover { background: #2b8a3e; }
+.smoke-button:hover { background: var(--accent-hover); }
 
 /* Pins */
 .pin-icon { background: none; border: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
@@ -159,13 +165,13 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 }
 .popup h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
 .popup p { margin: 0.2rem 0; }
-.popup .note { white-space: pre-wrap; background: var(--green-soft); padding: 0.4rem 0.55rem; border-radius: 6px; }
+.popup .note { white-space: pre-wrap; background: var(--accent-soft); padding: 0.4rem 0.55rem; border-radius: 6px; }
 .popup .actions { margin-top: 0.6rem; }
 
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
 .progress { height: 8px; background: #edf2ee; border-radius: 99px; margin: 0.75rem 0 0.25rem; overflow: hidden; }
-.progress div { height: 100%; background: var(--green); min-width: 4px; }
+.progress div { height: 100%; background: var(--accent); min-width: 4px; }
 .disclaimer { font-size: 0.75rem; color: var(--muted); margin: 1rem 0 0; }
 .small { font-size: 0.82rem; }
 .coords { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0; }
@@ -174,7 +180,38 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .view-switch { display: flex; background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 3px; gap: 2px; }
 .topbar .view-switch button { border: none; border-radius: 999px; padding: 0.35rem 0.9rem; color: rgba(255, 255, 255, 0.85); }
 .topbar .view-switch button.active { background: #fff; color: var(--green-dark); font-weight: 600; }
-.view-switch .count { display: inline-block; min-width: 1.4em; padding: 0 0.35em; margin-left: 0.2rem; border-radius: 99px; background: var(--green); color: #fff; font-size: 0.78rem; font-weight: 700; text-align: center; }
+.view-switch .count { display: inline-block; min-width: 1.4em; padding: 0 0.35em; margin-left: 0.2rem; border-radius: 99px; background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 700; text-align: center; }
+
+/* Activity tabs below the top bar */
+.activity-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0 1rem 0.5rem;
+  background: var(--green-dark);
+  z-index: 1000;
+}
+.activity-tabs button {
+  flex: 0 1 11rem;
+  min-width: 0;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 0.35rem 0.6rem;
+  font-weight: 600;
+}
+.activity-tabs button:hover { background: rgba(255, 255, 255, 0.1); }
+.activity-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.app:not([class*='theme-']) .activity-tabs button.active { background: #fff; border-color: #fff; color: var(--green-dark); }
+
+.legend-item { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* Activity choice in the manual dialog of the combined map */
+.segmented { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; }
+.segmented button { flex: 1; border: none; border-radius: 6px; padding: 0.45rem 0.5rem; font-weight: 600; }
+.segmented button.active { background: var(--accent); color: #fff; }
 
 .map-view { position: relative; flex: 1; display: flex; flex-direction: column; }
 .map-view.hidden { display: none; }
@@ -193,6 +230,10 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   pointer-events: none;
 }
 .smoke-actions > * { pointer-events: auto; }
+/* Combined map: both main buttons share the row. */
+.smoke-actions.dual .smoke-button { margin: 0; min-width: 0; padding: 0.9rem 0.75rem; font-size: 1rem; }
+.smoke-actions.dual .manual-button + .smoke-button { margin-left: auto; }
+.smoke-actions.dual .smoke-button:last-child { margin-right: auto; }
 .manual-button {
   flex: none;
   width: 3.5rem;
@@ -201,13 +242,13 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   padding: 0;
   border: none;
   background: #fff;
-  color: var(--green);
+  color: var(--accent);
   font-size: 2rem;
   font-weight: 400;
   line-height: 1;
   box-shadow: 0 6px 22px rgba(20, 40, 29, 0.35);
 }
-.manual-button:hover { background: var(--green-soft); }
+.manual-button:hover { background: var(--accent-soft); }
 /* Keep the map attribution clear of the home indicator and the bottom buttons' row. */
 .leaflet-bottom { margin-bottom: env(safe-area-inset-bottom, 0px); }
 .leaflet-control-attribution { font-size: 0.65rem; white-space: nowrap; }
@@ -217,11 +258,11 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .list-view > * { max-width: 960px; margin-left: auto; margin-right: auto; }
 .list-summary { background: var(--bg); border-radius: var(--radius); padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .big-number { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
-.big-number strong { font-size: 2.2rem; color: var(--green); line-height: 1; }
+.big-number strong { font-size: 2.2rem; color: var(--accent); line-height: 1; }
 .state-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
 .chip { border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.82rem; }
-.chip strong { color: var(--green); margin-left: 0.15rem; }
-.chip.active { background: var(--green); border-color: var(--green); color: #fff; }
+.chip strong { color: var(--accent); margin-left: 0.15rem; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chip.active strong { color: #fff; }
 .list-toolbar { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
 .list-toolbar input { flex: 1 1 220px; width: auto; }
@@ -232,12 +273,12 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .city-card .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
 .city-card h3 { margin: 0; font-size: 1.1rem; }
 .city-card p { margin: 0.25rem 0; }
-.city-card .note { white-space: pre-wrap; background: var(--green-soft); padding: 0.4rem 0.55rem; border-radius: 6px; }
+.city-card .note { white-space: pre-wrap; background: var(--accent-soft); padding: 0.4rem 0.55rem; border-radius: 6px; }
 .city-card .actions { margin-top: auto; padding-top: 0.6rem; justify-content: flex-start; }
 .badge { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
-.badge.gps { background: var(--green-soft); color: #2b8a3e; }
+.badge.gps { background: var(--accent-soft); color: var(--accent-text); }
 .badge.manual { background: #fff4e6; color: #d9480f; }
-.badge.kind-city { background: var(--green-soft); color: #2b8a3e; }
+.badge.kind-city { background: var(--accent-soft); color: var(--accent-text); }
 .badge.kind-municipality { background: #f1f3f5; color: #495057; }
 .badge.kind-place { background: #e7f5ff; color: #1971c2; }
 .city-hit .badge, .popup h3 .badge { margin-left: 0.4rem; vertical-align: 2px; }
@@ -248,7 +289,7 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .participants .state-chips { margin-top: 0; }
 .badges { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
 .badge.visit { background: #fff9db; color: #e67700; }
-.already { background: var(--green-soft); border-radius: 8px; padding: 0.45rem 0.65rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
+.already { background: var(--accent-soft); border-radius: 8px; padding: 0.45rem 0.65rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
 .chip.abroad.active { background: #1971c2; border-color: #1971c2; }
 
 /* Modal */
@@ -281,7 +322,7 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   width: 18px;
   height: 18px;
   border: 3px solid var(--border);
-  border-top-color: var(--green);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -302,6 +343,8 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 @media (max-width: 520px) {
   .hide-narrow { display: none; }
   .topbar .view-switch button { padding: 0.35rem 0.65rem; }
+  .activity-tabs { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .activity-tabs button { font-size: 0.9rem; padding: 0.35rem 0.4rem; }
   .brand span { display: none; }
   .topbar { padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 5rem;}
 }

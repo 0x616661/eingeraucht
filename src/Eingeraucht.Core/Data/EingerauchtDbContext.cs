@@ -33,6 +33,7 @@ public class EingerauchtDbContext(DbContextOptions<EingerauchtDbContext> options
         {
             e.Property(s => s.Note).HasMaxLength(NoteMaxLength);
             e.Property(s => s.Source).HasConversion<string>().HasMaxLength(16);
+            e.Property(s => s.Activity).HasConversion<string>().HasMaxLength(16);
             e.HasIndex(s => new { s.UserId, s.LocationId });
             e.HasOne(s => s.User).WithMany(u => u.SmokedCities).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(s => s.Location).WithMany().OnDelete(DeleteBehavior.Restrict);

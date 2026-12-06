@@ -76,6 +76,9 @@ public class SmokedCity
 
     public PinSource Source { get; set; }
 
+    /// <summary>What was done here; each activity has its own map, list and progress.</summary>
+    public PinActivity Activity { get; set; }
+
     /// <summary>Other users the owner smoked with; the pin shows up for them too.</summary>
     public List<PinParticipant> Participants { get; set; } = [];
 }
@@ -97,6 +100,15 @@ public enum PinSource
 
     /// <summary>Coordinates entered by hand.</summary>
     Manual,
+}
+
+public enum PinActivity
+{
+    /// <summary>"Hier einrauchen".</summary>
+    Smoke,
+
+    /// <summary>"Hier lecker Bierchen".</summary>
+    Beer,
 }
 
 /// <summary>Cached OpenStreetMap data (prohibited-zone sources) for one slippy-map tile.</summary>
