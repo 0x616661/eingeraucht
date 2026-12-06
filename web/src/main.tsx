@@ -9,6 +9,7 @@ import App from './App'
 // screen size is used instead (screen.width/height stay in portrait orientation on iOS).
 const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
 if (standalone) {
+  document.documentElement.classList.add('standalone')
   const fitToScreen = () => {
     const portrait = window.matchMedia('(orientation: portrait)').matches
     const height = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height)

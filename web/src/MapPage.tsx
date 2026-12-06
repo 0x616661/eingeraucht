@@ -47,8 +47,11 @@ function readTab(): Tab {
   return TABS.find(t => t === stored) ?? 'Smoke'
 }
 
-const tabLabel = (tab: Tab) =>
-  tab === 'Both' ? `${ACTIVITIES.Smoke.emoji}${ACTIVITIES.Beer.emoji} Beide` : `${ACTIVITIES[tab].emoji} ${ACTIVITIES[tab].tab}`
+const tabIcon = (tab: Tab) => (tab === 'Both' ? '🗺️' : ACTIVITIES[tab].emoji)
+const tabLabel = (tab: Tab) => (tab === 'Both' ? 'Beide' : ACTIVITIES[tab].tab)
+
+/** Camera moves jump instead of fly when the system asks for reduced motion. */
+const animateMap = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Props {
   username: string
@@ -113,7 +116,7 @@ export default function MapPage({ username, onLogout }: Props) {
     if (view !== 'map' || !map) return
     map.invalidateSize()
     if (flyTarget) {
-      map.flyTo(flyTarget, Math.max(map.getZoom(), 14))
+      map.flyTo(flyTarget, Math.max(map.getZoom(), 14), { animate: animateMap() })
       setFlyTarget(null)
     }
   }, [view, map, flyTarget])
@@ -123,7 +126,7 @@ export default function MapPage({ username, onLogout }: Props) {
   const onPosition = useCallback(
     (lat: number, lon: number) => {
       setPosition([lat, lon])
-      map?.flyTo([lat, lon], Math.max(map.getZoom(), 13))
+      map?.flyTo([lat, lon], Math.max(map.getZoom(), 13), { animate: animateMap() })
     },
     [map],
   )
@@ -187,14 +190,6 @@ export default function MapPage({ username, onLogout }: Props) {
         </div>
       </header>
 
-      <nav className="activity-tabs" aria-label="Was">
-        {TABS.map(t => (
-          <button key={t} className={t === tab ? 'active' : ''} onClick={() => changeTab(t)} aria-pressed={t === tab}>
-            {tabLabel(t)}
-          </button>
-        ))}
-      </nav>
-
       <div className={view === 'map' ? 'map-view' : 'map-view hidden'}>
         <MapContainer ref={setMap} bounds={GERMANY} className="map" zoomControl={false} attributionControl={false} minZoom={3} maxBounds={EUROPE}>
           <TileLayer
@@ -246,7 +241,7 @@ export default function MapPage({ username, onLogout }: Props) {
         </MapContainer>
 
         <div className="map-controls">
-          <div className="pin-mode" role="group" aria-label="Pins anzeigen">
+          <div className="pin-mode glass" role="group" aria-label="Pins anzeigen">
             <button className={pinMode === 'mine' ? 'active' : ''} onClick={() => changePinMode('mine')} aria-pressed={pinMode === 'mine'}>
               Meine
             </button>
@@ -255,7 +250,7 @@ export default function MapPage({ username, onLogout }: Props) {
             </button>
           </div>
           {(pinMode === 'all' || tab === 'Both') && (
-            <span className="zones-hint">
+            <span className="zones-hint glass">
               {pinMode === 'all' && otherPins === null ? 'Lade Pins der anderen…' : (
                 <>
                   {ACTIVITY_LIST.filter(inTab).map(a => (
@@ -273,12 +268,12 @@ export default function MapPage({ username, onLogout }: Props) {
             </span>
           )}
           {zonesAvailable && (
-            <button className={zonesOn ? 'toggle on' : 'toggle'} onClick={() => setZonesOn(z => !z)} aria-pressed={zonesOn}>
+            <button className={zonesOn ? 'toggle glass on' : 'toggle glass'} onClick={() => setZonesOn(z => !z)} aria-pressed={zonesOn}>
               Verbotszonen
             </button>
           )}
           {zonesOn && zonesAvailable && (
-            <span className={`zones-hint ${zones.status}`}>
+            <span className={`zones-hint glass ${zones.status}`}>
               {zones.status === 'zoom' && `Ab Zoomstufe ${ZONES_MIN_ZOOM} sichtbar`}
               {zones.status === 'abroad' && 'Verbotszonen gibt es nur in Deutschland'}
               {zones.status === 'loading' && 'Lade Verbotszonen…'}
@@ -296,7 +291,7 @@ export default function MapPage({ username, onLogout }: Props) {
 
         <div className={tab === 'Both' ? 'smoke-actions dual' : 'smoke-actions'}>
           <button
-            className="manual-button"
+            className="manual-button glass"
             onClick={() => setManual(tab === 'Both' ? 'Smoke' : tab)}
             aria-label="Manuell mit Koordinaten eintragen"
             title="Manuell mit Koordinaten eintragen"
@@ -323,6 +318,21 @@ export default function MapPage({ username, onLogout }: Props) {
           onLeave={leave}
         />
       )}
+
+      {/* Top-level sections; stays visible on the map and the list. */}
+      <nav className="tab-bar glass" aria-label="Bereich">
+        {TABS.map(t => (
+          <button
+            key={t}
+            className={t === tab ? `active${t === 'Both' ? '' : ` ${ACTIVITIES[t].theme}`}` : ''}
+            onClick={() => changeTab(t)}
+            aria-current={t === tab ? 'page' : undefined}
+          >
+            <span className="tab-icon" aria-hidden="true">{tabIcon(t)}</span>
+            <span className="tab-label">{tabLabel(t)}</span>
+          </button>
+        ))}
+      </nav>
 
       {loadError && <div className="toast error">{loadError}</div>}
 

@@ -1,66 +1,137 @@
+/* ---------- Tokens ----------
+   Surfaces and text adapt to light and dark. Accent tokens come per activity (.theme-smoke / .theme-beer):
+   --accent       indicators and bold accent text on surfaces
+   --accent-fill  background of the prominent action; --on-accent is its label colour
+   --accent-soft  tinted background (notes, hints); --accent-text is small text on it
+   Contrast (WCAG, as in Apple's accessibility table): white on #2f9e44 3.4:1 (bold only),
+   #3d2500 on #f59f00 6.7:1, #1e7b34 on #ebfbee 5.0:1, #8a4b00 on #fff4e0 6.3:1. */
 :root {
-  --accent: #2f9e44;
-  --accent-hover: #2b8a3e;
-  --accent-text: #2b8a3e;
-  --green-dark: #14281d;
-  --accent-soft: #ebfbee;
+  --brand-dark: #14281d;
   --bg: #ffffff;
+  --bg-grouped: #f2f4f3;
+  --fill: #e9edea;
+  /* selected segment of a segmented control: raised above its track in both appearances */
+  --thumb: #ffffff;
   --text: #1b1f1c;
-  --muted: #6b746e;
-  --border: #dde3df;
+  --muted: #5f6862;
+  --border: #d5dcd7;
   --danger: #c92a2a;
-  --shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  --danger-soft: #fff1f1;
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
   --radius: 12px;
+  --control-h: 2.5rem;
+  /* floating tab bar at the bottom; the map controls stack above it */
+  --tabbar-h: 3.5rem;
+  --tabbar-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+
+  --accent: #2f9e44;
+  --accent-fill: #2f9e44;
+  --accent-hover: #2b8a3e;
+  --on-accent: #ffffff;
+  --accent-soft: #ebfbee;
+  --accent-text: #1e7b34;
+
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
+  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }
 
-/* Accent colours per activity; set on the app, a dialog or a popup. Green (smoke) is the default. */
-.theme-smoke { --accent: #2f9e44; --accent-hover: #2b8a3e; --accent-text: #2b8a3e; --accent-soft: #ebfbee; }
-.theme-beer { --accent: #e67700; --accent-hover: #d9480f; --accent-text: #c25e00; --accent-soft: #fff4e6; }
+/* iOS: follow the system text size (Dynamic Type). Everything is sized in rem, so the layout scales with it. */
+@supports (font: -apple-system-body) {
+  :root { font: -apple-system-body; }
+}
+
+.theme-smoke {
+  --accent: #2f9e44; --accent-fill: #2f9e44; --accent-hover: #2b8a3e; --on-accent: #ffffff;
+  --accent-soft: #ebfbee; --accent-text: #1e7b34;
+}
+.theme-beer {
+  --accent: #c46200; --accent-fill: #f59f00; --accent-hover: #e8930c; --on-accent: #3d2500;
+  --accent-soft: #fff4e0; --accent-text: #8a4b00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1f1d;
+    --bg-grouped: #0f1210;
+    --fill: #2b302d;
+    --thumb: #59615b;
+    --text: #edf1ee;
+    --muted: #a0aaa3;
+    --border: #3a413c;
+    --danger: #ff6b6b;
+    --danger-soft: #3b1d1d;
+    --glass: rgba(30, 34, 31, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    --accent: #51cf66; --accent-hover: #37b24d; --accent-soft: #17311f; --accent-text: #8ce99a;
+  }
+  .theme-smoke { --accent: #51cf66; --accent-hover: #37b24d; --accent-soft: #17311f; --accent-text: #8ce99a; }
+  .theme-beer { --accent: #ffb43d; --accent-hover: #ffad1f; --accent-soft: #3a2a10; --accent-text: #ffd08a; }
+  /* dim the light map tiles so they don't glare */
+  .leaflet-tile-pane { filter: brightness(0.82) contrast(1.05); }
+}
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; background: var(--green-dark);}
+html, body { height: 100%; margin: 0; background: var(--brand-dark); }
 /* --app-height is set in main.tsx for the iOS home-screen app, whose reported viewport is too short. */
 #root { position: fixed; top: 0; left: 0; right: 0; height: var(--app-height, 100%); overflow: auto; }
 
-button, input, textarea { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
 button {
   border: 1px solid var(--border);
   background: var(--bg);
   border-radius: 8px;
   padding: 0.45rem 0.85rem;
+  min-height: var(--control-h);
   cursor: pointer;
 }
-button:hover { background: #f4f6f5; }
+button:hover { background: var(--fill); }
 button:disabled { opacity: 0.6; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); font-weight: 700; }
 button.primary:hover { background: var(--accent-hover); }
-button.danger { color: var(--danger); border-color: #ffc9c9; }
-.icon-button { border: none; background: none; font-size: 1.1rem; padding: 0.25rem 0.5rem; }
+button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.icon-button { border: none; background: none; font-size: 1.1rem; padding: 0; min-width: 2.75rem; min-height: 2.75rem; border-radius: 50%; }
 
-input, textarea {
+input, textarea, select {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.55rem 0.7rem;
-  background: #fff;
+  background: var(--bg);
+  min-height: var(--control-h);
 }
 input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; position: relative; }
 
 .muted { color: var(--muted); font-weight: 400; }
 .error { color: var(--danger); margin: 0.25rem 0; }
-.splash { display: grid; place-items: center; height: 100%; color: var(--muted); }
+.splash { display: grid; place-items: center; height: 100%; color: #fff; }
+.small { font-size: 0.82rem; }
 
-/* Login */
+/* Floating controls over the map: translucent "glass", opaque when transparency is reduced or contrast raised. */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--border); }
+}
+
+/* ---------- Login ---------- */
 .login {
   min-height: 100%;
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: radial-gradient(circle at 30% 20%, #2b8a3e 0%, var(--green-dark) 70%);
+  background: radial-gradient(circle at 30% 20%, #2b8a3e 0%, var(--brand-dark) 70%);
 }
 .login-card {
   width: min(360px, 100%);
@@ -75,28 +146,42 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .login-card > p { margin: -0.75rem 0 0.5rem; text-align: center; }
 .login-logo { width: 48px; justify-self: center; }
 
-/* Layout */
+/* ---------- Layout ---------- */
 .app { position: relative; height: 100%; display: flex; flex-direction: column; }
 .map { flex: 1; }
 
+/* Brand header: logo, Karte/Liste, Abmelden. Dark green in both appearances. */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.3rem 1rem 0.4rem;
+  padding: 0.4rem 1rem;
   padding-top: max(0.4rem, env(safe-area-inset-top, 0px));
-  background: var(--green-dark);
+  background: var(--brand-dark);
   color: #fff;
   z-index: 1000;
 }
 .topbar button { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.3); }
 .topbar button:hover { background: rgba(255, 255, 255, 0.1); }
-.topbar .muted { color: rgba(255, 255, 255, 0.7); }
+.topbar .muted { color: rgba(255, 255, 255, 0.72); }
 .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.1rem; }
 .brand img { width: 22px; }
 .user { display: flex; align-items: center; gap: 0.75rem; }
 
+/* Karte / Liste: segmented control */
+.view-switch { display: flex; background: rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 3px; gap: 2px; }
+.topbar .view-switch button { border: none; border-radius: 999px; padding: 0 1rem; min-height: calc(var(--control-h) - 6px); color: rgba(255, 255, 255, 0.88); }
+.topbar .view-switch button.active { background: #fff; color: var(--brand-dark); font-weight: 600; }
+.view-switch .count {
+  display: inline-block; min-width: 1.5em; padding: 0 0.35em; margin-left: 0.25rem; border-radius: 99px;
+  background: var(--accent-fill); color: var(--on-accent); font-size: 0.78rem; font-weight: 700; text-align: center;
+}
+
+.map-view { position: relative; flex: 1; display: flex; flex-direction: column; }
+.map-view.hidden { display: none; }
+
+/* Top row on the map: Meine/Alle, legend, prohibited zones */
 .map-controls {
   position: absolute;
   top: 0.6rem;
@@ -110,50 +195,45 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   pointer-events: none;
 }
 .map-controls > * { pointer-events: auto; }
-.toggle { box-shadow: var(--shadow); font-weight: 600; }
-.toggle.on { background: #fff5f5; border-color: #ffa8a8; color: var(--danger); }
+.toggle { border-radius: 999px; font-weight: 600; padding: 0 1rem; }
+.toggle.glass:hover { background: var(--glass); }
+/* An active status, so it keeps its colour (with the word, not colour alone). */
+.toggle.on, .toggle.on:hover { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); }
 .zones-hint {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 8px;
-  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
   font-size: 0.82rem;
-  box-shadow: var(--shadow);
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.35rem;
 }
 .zones-hint.error { color: var(--danger); }
+.legend-item { display: inline-flex; align-items: center; gap: 0.3rem; }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 0.25rem; }
 .swatch.red { background: rgba(224, 49, 49, 0.5); border: 1px solid #e03131; }
 .swatch.orange { background: #f08c00; }
-.swatch.own { background: var(--accent); border-radius: 50%; }
+.swatch.own { background: var(--accent-fill); border-radius: 50%; }
 .swatch.grey { background: #9aa1a7; border-radius: 50%; }
-.pin-mode { display: flex; background: #fff; border-radius: 8px; box-shadow: var(--shadow); padding: 2px; gap: 2px; }
-.pin-mode button { border: none; border-radius: 6px; padding: 0.4rem 0.75rem; font-weight: 600; }
-.pin-mode button.active { background: var(--accent); color: #fff; }
-.pin-icon.other { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); opacity: 0.9; }
 
-.smoke-button {
-  /* fills the row on phones, stays a centred pill on wide screens */
+/* Native-looking segmented control: monochrome, the selected segment is a raised thumb. */
+.pin-mode, .segmented { display: flex; border-radius: 999px; padding: 3px; gap: 2px; }
+.segmented { background: var(--fill); }
+.pin-mode button, .segmented button {
   flex: 1;
-  max-width: 20rem;
-  margin: 0 auto;
-  min-height: 3.5rem;
-  white-space: nowrap;
-  background: var(--accent);
-  color: #fff;
   border: none;
+  background: transparent;
   border-radius: 999px;
-  padding: 0.9rem 1.6rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  box-shadow: 0 6px 22px rgba(20, 40, 29, 0.45);
+  padding: 0 0.9rem;
+  min-height: calc(var(--control-h) - 6px);
+  font-weight: 600;
+  color: var(--muted);
 }
-.smoke-button:hover { background: var(--accent-hover); }
+.pin-mode button.active, .segmented button.active { background: var(--thumb); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 
-/* Pins */
+/* ---------- Pins ---------- */
 .pin-icon { background: none; border: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.pin-icon.other { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); opacity: 0.9; }
 .position-icon span {
   display: block;
   width: 18px;
@@ -163,66 +243,20 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   border: 3px solid #fff;
   box-shadow: 0 0 0 6px rgba(28, 126, 214, 0.25);
 }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--bg); color: var(--text); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
 .popup h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
 .popup p { margin: 0.2rem 0; }
 .popup .note { white-space: pre-wrap; background: var(--accent-soft); padding: 0.4rem 0.55rem; border-radius: 6px; }
 .popup .actions { margin-top: 0.6rem; }
 
-.actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-
-.progress { height: 8px; background: #edf2ee; border-radius: 99px; margin: 0.75rem 0 0.25rem; overflow: hidden; }
-.progress div { height: 100%; background: var(--accent); min-width: 4px; }
-.disclaimer { font-size: 0.75rem; color: var(--muted); margin: 1rem 0 0; }
-.small { font-size: 0.82rem; }
-.coords { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0; }
-
-/* View switch */
-.view-switch { display: flex; background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 3px; gap: 2px; }
-.topbar .view-switch button { border: none; border-radius: 999px; padding: 0.35rem 0.9rem; color: rgba(255, 255, 255, 0.85); }
-.topbar .view-switch button.active { background: #fff; color: var(--green-dark); font-weight: 600; }
-.view-switch .count { display: inline-block; min-width: 1.4em; padding: 0 0.35em; margin-left: 0.2rem; border-radius: 99px; background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 700; text-align: center; }
-
-/* Activity tabs below the top bar */
-.activity-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0 1rem 0.5rem;
-  background: var(--green-dark);
-  z-index: 1000;
-}
-.activity-tabs button {
-  flex: 0 1 11rem;
-  min-width: 0;
-  white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.85);
-  padding: 0.35rem 0.6rem;
-  font-weight: 600;
-}
-.activity-tabs button:hover { background: rgba(255, 255, 255, 0.1); }
-.activity-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.app:not([class*='theme-']) .activity-tabs button.active { background: #fff; border-color: #fff; color: var(--green-dark); }
-
-.legend-item { display: inline-flex; align-items: center; gap: 0.3rem; }
-
-/* Activity choice in the manual dialog of the combined map */
-.segmented { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; }
-.segmented button { flex: 1; border: none; border-radius: 6px; padding: 0.45rem 0.5rem; font-weight: 600; }
-.segmented button.active { background: var(--accent); color: #fff; }
-
-.map-view { position: relative; flex: 1; display: flex; flex-direction: column; }
-.map-view.hidden { display: none; }
-
-/* Bottom row: round "+" (manual entry) on the left, the main action next to it. */
+/* ---------- Bottom: main action row above the tab bar ---------- */
 .smoke-actions {
   position: absolute;
   left: 1rem;
   right: 1rem;
-  /* above the one-line map attribution */
-  bottom: calc(1.9rem + env(safe-area-inset-bottom, 0px));
+  /* above the tab bar and the one-line map attribution */
+  bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + 1.6rem);
   z-index: 900;
   display: flex;
   align-items: center;
@@ -230,6 +264,23 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   pointer-events: none;
 }
 .smoke-actions > * { pointer-events: auto; }
+/* The one prominent, coloured control on the map. */
+.smoke-button {
+  flex: 1;
+  max-width: 20rem;
+  margin: 0 auto;
+  min-height: 3.5rem;
+  white-space: nowrap;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 999px;
+  padding: 0.9rem 1.6rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3);
+}
+.smoke-button:hover { background: var(--accent-hover); }
 /* Combined map: both main buttons share the row. */
 .smoke-actions.dual .smoke-button { margin: 0; min-width: 0; padding: 0.9rem 0.75rem; font-size: 1rem; }
 .smoke-actions.dual .manual-button + .smoke-button { margin-left: auto; }
@@ -240,33 +291,80 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   height: 3.5rem;
   border-radius: 50%;
   padding: 0;
-  border: none;
-  background: #fff;
-  color: var(--accent);
+  color: var(--text);
   font-size: 2rem;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1;
-  box-shadow: 0 6px 22px rgba(20, 40, 29, 0.35);
 }
-.manual-button:hover { background: var(--accent-soft); }
-/* Keep the map attribution clear of the home indicator and the bottom buttons' row. */
-.leaflet-bottom { margin-bottom: env(safe-area-inset-bottom, 0px); }
+.manual-button.glass:hover { background: var(--glass); }
+/* Keep the map attribution clear of the tab bar. */
+.leaflet-bottom { margin-bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + 0.15rem); }
 .leaflet-control-attribution { font-size: 0.65rem; white-space: nowrap; }
+.leaflet-container .leaflet-control-attribution { background: var(--glass); color: var(--muted); }
+.leaflet-container .leaflet-control-attribution a { color: inherit; }
 
-/* List view */
-.list-view { flex: 1; overflow-y: auto; padding: 1rem; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); background: #f6f8f7; }
+/* Tab bar: top-level sections, floating at the bottom, visible on map and list alike. */
+.tab-bar {
+  position: absolute;
+  left: 50%;
+  bottom: var(--tabbar-bottom);
+  transform: translateX(-50%);
+  width: min(calc(100% - 2rem), 24rem);
+  height: var(--tabbar-h);
+  z-index: 1000;
+  display: flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+}
+.tab-bar button {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--muted);
+}
+.tab-bar button:hover { background: color-mix(in srgb, var(--fill) 60%, transparent); }
+.tab-bar .tab-icon { font-size: 1.3rem; line-height: 1.1; filter: grayscale(1); opacity: 0.75; }
+.tab-bar .tab-label { font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+/* Selected tab: a soft pill, the label in the tab's own accent (Apple: the selected tab may carry the accent). */
+.tab-bar button.active { background: var(--fill); color: var(--accent); }
+.tab-bar button.active .tab-icon { filter: none; opacity: 1; }
+
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+/* ---------- List view ---------- */
+.list-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  padding-bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + 1.25rem);
+  background: var(--bg-grouped);
+}
 .list-view > * { max-width: 960px; margin-left: auto; margin-right: auto; }
 .list-summary { background: var(--bg); border-radius: var(--radius); padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .big-number { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
 .big-number strong { font-size: 2.2rem; color: var(--accent); line-height: 1; }
-.state-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
-.chip { border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.82rem; }
+.progress { height: 8px; background: var(--fill); border-radius: 99px; margin: 0.75rem 0 0.25rem; overflow: hidden; }
+.progress div { height: 100%; background: var(--accent-fill); min-width: 4px; }
+.state-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+.chip { border-radius: 999px; padding: 0 0.8rem; min-height: 2.25rem; font-size: 0.85rem; }
 .chip strong { color: var(--accent); margin-left: 0.15rem; }
-.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.chip.active strong { color: #fff; }
+.chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.chip.active strong { color: var(--on-accent); }
+.chip.abroad strong { color: #1971c2; }
+.chip.abroad.active { background: #1971c2; border-color: #1971c2; color: #fff; }
+.chip.abroad.active strong { color: #fff; }
 .list-toolbar { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
 .list-toolbar input { flex: 1 1 220px; width: auto; }
-.list-toolbar select { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; background: #fff; font: inherit; }
+.list-toolbar select { width: auto; }
 .empty { text-align: center; padding: 2rem 0; }
 .city-cards { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .city-card { background: var(--bg); border-radius: var(--radius); padding: 0.9rem 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; }
@@ -275,24 +373,24 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 .city-card p { margin: 0.25rem 0; }
 .city-card .note { white-space: pre-wrap; background: var(--accent-soft); padding: 0.4rem 0.55rem; border-radius: 6px; }
 .city-card .actions { margin-top: auto; padding-top: 0.6rem; justify-content: flex-start; }
-.badge { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
-.badge.gps { background: var(--accent-soft); color: var(--accent-text); }
-.badge.manual { background: #fff4e6; color: #d9480f; }
-.badge.kind-city { background: var(--accent-soft); color: var(--accent-text); }
-.badge.kind-municipality { background: #f1f3f5; color: #495057; }
-.badge.kind-place { background: #e7f5ff; color: #1971c2; }
-.city-hit .badge, .popup h3 .badge { margin-left: 0.4rem; vertical-align: 2px; }
-.chip.abroad strong { color: #1971c2; }
+.disclaimer { font-size: 0.75rem; color: var(--muted); margin: 1rem 0 0; }
+.coords { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0; }
 .people { font-size: 0.85rem; margin: 0.2rem 0; }
-.participants { border: none; padding: 0; margin: 0; }
-.participants legend { font-size: 0.9rem; font-weight: 500; padding: 0; margin-bottom: 0.3rem; }
-.participants .state-chips { margin-top: 0; }
-.badges { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
-.badge.visit { background: #fff9db; color: #e67700; }
-.already { background: var(--accent-soft); border-radius: 8px; padding: 0.45rem 0.65rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
-.chip.abroad.active { background: #1971c2; border-color: #1971c2; }
 
-/* Modal */
+.badges { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+.badge { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+.badge.kind-city { background: var(--accent-soft); color: var(--accent-text); }
+.badge.kind-municipality { background: var(--fill); color: var(--muted); }
+.badge.kind-place { background: #e7f5ff; color: #1864ab; }
+.badge.visit { background: #fff3bf; color: #8f5200; }
+@media (prefers-color-scheme: dark) {
+  .badge.kind-place { background: #11283d; color: #74c0fc; }
+  .badge.visit { background: #3a3110; color: #ffd43b; }
+  .chip.abroad strong { color: #74c0fc; }
+}
+.city-hit .badge, .popup h3 .badge { margin-left: 0.4rem; vertical-align: 2px; }
+
+/* ---------- Dialogs: centred card, a bottom sheet on phones ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -304,19 +402,25 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 }
 .modal {
   width: min(420px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--bg);
   border-radius: 16px;
   padding: 1.25rem;
   box-shadow: var(--shadow);
 }
-.modal header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.modal header { display: flex; justify-content: space-between; align-items: center; margin: -0.5rem -0.5rem 0.5rem 0; }
 .modal h2 { margin: 0; font-size: 1.15rem; }
 .modal .actions { margin-top: 1rem; }
+.modal .actions button { min-height: 2.75rem; }
 .city-hit { font-size: 1.1rem; }
+.already { background: var(--accent-soft); border-radius: 8px; padding: 0.45rem 0.65rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
 .pin-form { display: grid; gap: 0.85rem; }
 .counter { position: absolute; right: 0.5rem; bottom: 0.35rem; font-size: 0.72rem; color: var(--muted); }
 .coord-status { margin: -0.4rem 0 0; min-height: 1.4em; font-size: 0.9rem; }
-.spinner.small { width: 12px; height: 12px; border-width: 2px; display: inline-block; vertical-align: -1px; }
+.participants { border: none; padding: 0; margin: 0; }
+.participants legend { font-size: 0.9rem; font-weight: 500; padding: 0; margin-bottom: 0.3rem; }
+.participants .state-chips { margin-top: 0; }
 .status { display: flex; align-items: center; gap: 0.6rem; }
 .spinner {
   width: 18px;
@@ -326,25 +430,44 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+.spinner.small { width: 12px; height: 12px; border-width: 2px; display: inline-block; vertical-align: -1px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .toast {
   position: absolute;
-  bottom: 6rem;
+  bottom: calc(var(--tabbar-bottom) + var(--tabbar-h) + 6rem);
   left: 50%;
   transform: translateX(-50%);
-  background: #fff;
+  background: var(--bg);
   padding: 0.6rem 1rem;
   border-radius: 8px;
   box-shadow: var(--shadow);
   z-index: 950;
 }
 
+/* ---------- Compact width (phones) ---------- */
 @media (max-width: 520px) {
   .hide-narrow { display: none; }
-  .topbar .view-switch button { padding: 0.35rem 0.65rem; }
-  .activity-tabs { padding-left: 0.75rem; padding-right: 0.75rem; }
-  .activity-tabs button { font-size: 0.9rem; padding: 0.35rem 0.4rem; }
   .brand span { display: none; }
-  .topbar { padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 5rem;}
+  .topbar { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .topbar .view-switch button { padding: 0 0.75rem; }
+  .map-controls { left: 0.75rem; right: 0.75rem; }
+  .smoke-actions { left: 0.75rem; right: 0.75rem; }
+
+  .modal-backdrop { place-items: end center; padding: 0; }
+  .modal {
+    width: 100%;
+    max-height: calc(100% - 2.5rem);
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* iPhone home-screen app: the header sits under the status bar and the Dynamic Island.
+   Fixed px (tuned on the device) so it does not grow with the text size. .standalone is set in main.tsx. */
+@media (display-mode: standalone) and (max-width: 520px) {
+  .topbar { padding-top: 80px; }
+}
+@media (max-width: 520px) {
+  .standalone .topbar { padding-top: 80px; }
 }
