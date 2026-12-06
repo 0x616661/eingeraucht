@@ -49,9 +49,13 @@ Ohne Compose:
 ```sh
 podman build -t eingeraucht .
 podman volume create eingeraucht-data
-podman run -d --name eingeraucht -p 8080:8080 -v eingeraucht-data:/data eingeraucht
+podman run -d --name eingeraucht -p 8080:8080 -v eingeraucht-data:/data \
+  --security-opt no-new-privileges --cap-drop ALL --read-only --tmpfs /tmp eingeraucht
 podman exec -it eingeraucht eingeraucht user add tobias
 ```
+
+Der Container ist abgesichert: Die App läuft als unprivilegierter Nutzer `app` (UID 1654, nicht root), kann keine
+weiteren Rechte erlangen, hat keine Linux-Capabilities, und beschreibbar sind nur `/data` (Volume) und `/tmp`.
 
 ### HTTPS (nötig für den Standort auf dem Handy)
 

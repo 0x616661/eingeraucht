@@ -17,6 +17,15 @@ services:
       TZ: Europe/Berlin
     volumes:
       - eingeraucht-data:/data
+    # Hardening: runs as the unprivileged "app" user (Dockerfile), cannot gain privileges, needs no Linux
+    # capabilities (port 8080 > 1024), and only /data (volume) and /tmp (RAM) are writable.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     healthcheck:
       test: ["CMD", "eingeraucht", "health"]
       interval: 30s
