@@ -144,7 +144,11 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
 }
 .login-card h1 { margin: 0; text-align: center; }
 .login-card > p { margin: -0.75rem 0 0.5rem; text-align: center; }
-.login-logo { width: 48px; justify-self: center; }
+/* Both pins, leaning towards each other like a toast. */
+.login-logo { display: flex; justify-content: center; gap: 0.25rem; }
+.login-logo img { width: 44px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25)); }
+.login-logo img:first-child { transform: rotate(-8deg); }
+.login-logo img:last-child { transform: rotate(8deg); }
 
 /* ---------- Layout ---------- */
 .app { position: relative; height: 100%; display: flex; flex-direction: column; }

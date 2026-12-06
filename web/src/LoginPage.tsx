@@ -23,7 +23,10 @@ export default function LoginPage({ onLogin }: { onLogin: (username: string) => 
   return (
     <div className="login">
       <form className="login-card" onSubmit={submit}>
-        <img src="/favicon.svg" alt="" className="login-logo" />
+        <div className="login-logo">
+          <img src="/favicon.svg" alt="" />
+          <img src="/beer-pin.svg" alt="" />
+        </div>
         <h1>Eingeraucht</h1>
         <p className="muted">Deine Städte. Deine Pins.</p>
         <label>
