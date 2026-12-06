@@ -7,11 +7,13 @@
     <meta name="description" content="Deine eingerauchten Städte und die Cannabis-Verbotszonen in Deutschland" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- Installed on the iOS home screen: own icon, full screen, content under the status bar (topbar pads safe-area-inset-top) -->
+    <!-- Installed on the iOS home screen: own icon, full screen. The status bar is opaque ("black"): with
+         "black-translucent" iOS makes the web view shorter by the status bar height but still starts it under
+         the status bar, leaving an unpainted strip at the bottom that CSS cannot fill. -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Eingeraucht" />
     <title>Eingeraucht</title>
   </head>

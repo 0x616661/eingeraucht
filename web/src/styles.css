@@ -77,8 +77,7 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--brand-dark); }
-/* --app-height is set in main.tsx for the iOS home-screen app, whose reported viewport is too short. */
-#root { position: fixed; top: 0; left: 0; right: 0; height: var(--app-height, 100%); overflow: auto; }
+#root { position: fixed; inset: 0; overflow: auto; }
 
 button, input, textarea, select { font: inherit; color: inherit; }
 button {
@@ -161,8 +160,8 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.4rem 1rem;
-  /* Below the status bar / Dynamic Island with some air (about 80 px on an iPhone with a 59 px inset);
-     without an inset (browser tab, desktop) just 0.4rem. Independent of home-screen detection. */
+  /* Some air below the status bar when the page reaches under it (safe-area inset > 0); with the opaque
+     iOS status bar, in a browser tab and on desktop the inset is 0 and this is just 0.4rem. */
   padding-top: calc(0.4rem + env(safe-area-inset-top, 0px) + min(0.9rem, env(safe-area-inset-top, 0px)));
   background: var(--brand-dark);
   color: #fff;
