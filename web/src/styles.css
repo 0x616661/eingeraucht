@@ -161,7 +161,9 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.4rem 1rem;
-  padding-top: max(0.4rem, env(safe-area-inset-top, 0px));
+  /* Below the status bar / Dynamic Island with some air (about 80 px on an iPhone with a 59 px inset);
+     without an inset (browser tab, desktop) just 0.4rem. Independent of home-screen detection. */
+  padding-top: calc(0.4rem + env(safe-area-inset-top, 0px) + min(0.9rem, env(safe-area-inset-top, 0px)));
   background: var(--brand-dark);
   color: #fff;
   z-index: 1000;
@@ -465,13 +467,4 @@ label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 500; positio
     border-radius: 16px 16px 0 0;
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
-}
-
-/* iPhone home-screen app: the header sits under the status bar and the Dynamic Island.
-   Fixed px (tuned on the device) so it does not grow with the text size. .standalone is set in main.tsx. */
-@media (display-mode: standalone) and (max-width: 520px) {
-  .topbar { padding-top: 80px; }
-}
-@media (max-width: 520px) {
-  .standalone .topbar { padding-top: 80px; }
 }
