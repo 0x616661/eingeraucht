@@ -7,9 +7,9 @@
     <meta name="description" content="Deine eingerauchten Städte und die Cannabis-Verbotszonen in Deutschland" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- Installed on the iOS home screen: own icon, full screen. The status bar is opaque ("black"): with
-         "black-translucent" iOS makes the web view shorter by the status bar height but still starts it under
-         the status bar, leaving an unpainted strip at the bottom that CSS cannot fill. -->
+    <!-- Installed on the iOS home screen: own icon, full screen. Current iOS ignores the status bar style and
+         always draws the page under the status bar (the top bar pads safe-area-inset-top); for the too-short
+         viewport this causes, see .standalone in styles.css. -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

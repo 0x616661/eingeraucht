@@ -78,6 +78,12 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--brand-dark); }
 #root { position: fixed; inset: 0; overflow: auto; }
+/* iOS home-screen app: the page reaches under the status bar, but iOS reports a viewport that is shorter by the
+   status bar height (measured on iPhone: inner/100dvh 793 px, screen and 100lvh 852 px). Fixed elements are
+   clipped to the short viewport, leaving a strip of page background at the bottom. An absolutely positioned
+   root with the large-viewport height is painted down to the bottom edge; the page itself must not scroll. */
+.standalone, .standalone body { overflow: hidden; overscroll-behavior: none; }
+.standalone #root { position: absolute; bottom: auto; height: max(100lvh, 100%); }
 
 button, input, textarea, select { font: inherit; color: inherit; }
 button {
